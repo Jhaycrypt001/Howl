@@ -1,0 +1,1124 @@
+/* The landing page.
+ *
+ * Layout is the Arcane reference: a header that lives in its own band, a hero that is a framed
+ * panel inset from the window with HUD corner marks, one giant outlined word behind the
+ * character, and the character -- the Owl -- standing in front of the frame and breaking out of
+ * its top edge. Motion and type are atto.namite.xyz's: nothing types a raw font-size (every size
+ * is a --fs-* token from styles.css), arrivals are opacity plus a short travel on one of three
+ * curves, and anything that loops stops when it is off screen.
+ *
+ * Two rules that keep this file honest:
+ *   - Every arrival declares its FINAL state under .in / .on, not only as a transition target.
+ *     With motion turned off the transition is gone and only the declared state is ever shown.
+ *   - Arrivals move with the independent `translate` / `scale` properties, so they never fight
+ *     the `transform` that the tilt, the parallax or the Owl's own loop writes.
+ */
+
+.landing {
+  --hdr: 64px;                               /* header band; the frame starts under it */
+  --inset: 16px;                             /* frame inset from the window edges */
+  --gutter: clamp(20px, 4vw, 64px);          /* page side margin */
+  --owl: clamp(170px, 22vw, 340px);          /* the hero Owl's box */
+  --radius: 20px;
+  position: relative;
+  /* The Owl, its halo and its wings reach past the right edge of a phone. Clip sideways only:
+   * upwards it must stay free to fly through the header. (clip, not hidden -- hidden would turn
+   * the other axis into a scroller.) */
+  overflow-x: clip;
+}
+
+/* --- the moving plate behind a section --- */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* =========================================================================================
+ * header
+ * ========================================================================================= */
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--hdr);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 calc(var(--inset) + 14px);
+  border-bottom: 1px solid transparent;
+  transition: background 320ms var(--ease), border-color 320ms var(--ease), backdrop-filter 320ms var(--ease);
+  animation: top-in 900ms var(--ease) 150ms both;
+}
+.top.stuck {
+  background: color-mix(in srgb, var(--night) 74%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom-color: var(--edge-soft);
+}
+/* Over the open menu the header stays plain: the menu is already dark and blurred. */
+.top.menu-open { z-index: 80; background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+@keyframes top-in { from { opacity: 0; translate: 0 -14px; } }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  letter-spacing: 0.3em;
+  color: var(--cream);
+}
+.brand-owl {
+  height: 28px;
+  width: auto;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--amber) 35%, transparent));
+}
+
+.top-nav {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: clamp(18px, 2.4vw, 34px);
+}
+.top-nav a {
+  position: relative;
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+  text-decoration: none;
+  padding: 6px 0;
+  transition: color 200ms var(--ease);
+}
+.top-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--amber);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 360ms var(--ease);
+}
+.top-nav a:hover { color: var(--cream); }
+.top-nav a:hover::after { scale: 1 1; }
+
+.top-end { display: flex; align-items: center; gap: 10px; }
+
+.burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--night) 60%, transparent);
+  place-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.burger span {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--cream);
+  transition: transform 320ms var(--ease);
+}
+.menu-open .burger span:first-child { transform: translateY(3.25px) rotate(45deg); }
+.menu-open .burger span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+/* --- the phone menu --- */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--hdr) + 28px) var(--gutter) 28px;
+  background: color-mix(in srgb, var(--night) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms var(--ease), visibility 0s linear 320ms;
+}
+.menu.open { opacity: 1; visibility: visible; transition: opacity 320ms var(--ease), visibility 0s; }
+.menu nav { display: flex; flex-direction: column; }
+.menu nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--edge-soft);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--cream);
+  text-decoration: none;
+}
+.menu nav a .num { font-size: var(--fs-micro); color: var(--amber); letter-spacing: 0.1em; }
+.menu nav a,
+.menu > .btn {
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 500ms var(--ease), translate 600ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 60ms + 60ms);
+}
+.menu.open nav a,
+.menu.open > .btn { opacity: 1; translate: 0 0; }
+.menu > .btn { align-self: flex-start; margin-top: 32px; }
+.menu-foot {
+  margin: auto 0 0;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+/* =========================================================================================
+ * buttons
+ * ========================================================================================= */
+.btn {
+  font: inherit;
+  font-family: var(--body);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  padding: 0.8em 1.3em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  white-space: nowrap;
+  transition:
+    transform 220ms var(--ease),
+    box-shadow 260ms var(--ease),
+    background 220ms var(--ease),
+    border-color 220ms var(--ease),
+    color 220ms var(--ease);
+}
+.btn-lg { padding: 1.05em 1.7em; }
+
+.btn-play {
+  background: var(--amber);
+  color: var(--night);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 30px -12px color-mix(in srgb, var(--amber) 70%, transparent);
+}
+.btn-play:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 16px 40px -10px color-mix(in srgb, var(--amber) 75%, transparent);
+}
+.btn-play:active { transform: translateY(0); }
+.btn .arrow { display: inline-block; transition: translate 260ms var(--ease-spring); }
+.btn:hover .arrow { translate: 4px 0; }
+
+.btn-ghost {
+  background: color-mix(in srgb, var(--night) 35%, transparent);
+  color: var(--cream);
+  border-color: var(--edge);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover { border-color: color-mix(in srgb, var(--cream) 40%, transparent); background: color-mix(in srgb, var(--cream) 6%, transparent); }
+
+.btn-line {
+  background: transparent;
+  color: var(--cream);
+  border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+}
+.btn-line:hover { background: color-mix(in srgb, var(--amber) 12%, transparent); border-color: var(--amber); }
+
+/* =========================================================================================
+ * shared section furniture
+ * ========================================================================================= */
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1200px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.wrap.center { text-align: center; }
+.wrap.center h2,
+.wrap.center .sec-lede { margin-inline: auto; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.sec {
+  position: relative;
+  padding: clamp(88px, 11vw, 160px) 0;
+  overflow: clip;
+  scroll-margin-top: var(--hdr);
+}
+.sec h2 { max-width: 17ch; margin: 0 0 20px; }
+.sec-lede {
+  font-size: var(--fs-lede);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
+  max-width: 54ch;
+  margin: 0 0 clamp(40px, 5vw, 64px);
+}
+
+/* --- a heading rising word by word, each out of its own slot --- */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders inside the clip, given back so line spacing is unchanged */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.w > span {
+  display: inline-block;
+  translate: 0 110%;
+  transition: translate 1000ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 60ms + 120ms);
+}
+.hero.on .w > span,
+.sec.in .w > span { translate: 0 0; }
+
+/* --- everything else: a short rise and a fade, staggered by --i --- */
+[data-reveal] {
+  --dl: calc(var(--i, 0) * 80ms + 100ms);
+  opacity: 0;
+  translate: 0 26px;
+  transition: opacity 900ms var(--ease) var(--dl), translate 1000ms var(--ease) var(--dl);
+}
+.sec.in [data-reveal] { opacity: 1; translate: 0 0; }
+
+/* --- parallax: the element is measured, its child is moved --- */
+[data-speed] > * { transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
+
+/* --- cards, tipping towards the cursor in 3D --- */
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: clamp(22px, 2.2vw, 32px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--cream) 4%, var(--night-2)) 0%, var(--night-2) 60%);
+  border: 1px solid var(--edge-soft);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--cream) 7%, transparent),
+    0 24px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.card::before {
+  /* the sheen that follows the cursor */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--amber) 11%, transparent), transparent 50%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+.card.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    opacity 900ms var(--ease) var(--dl, 0ms),
+    translate 1000ms var(--ease) var(--dl, 0ms),
+    transform 700ms var(--ease),
+    border-color 300ms var(--ease);
+}
+.card.tilt.tilting {
+  border-color: color-mix(in srgb, var(--amber) 22%, transparent);
+  transition:
+    opacity 900ms var(--ease) var(--dl, 0ms),
+    translate 1000ms var(--ease) var(--dl, 0ms),
+    transform 140ms linear,
+    border-color 300ms var(--ease);
+}
+.card.tilt.tilting::before { opacity: 1; }
+
+.card-h {
+  font-size: var(--fs-h4);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+.card p {
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--cream) 68%, transparent);
+}
+
+/* =========================================================================================
+ * hero
+ * ========================================================================================= */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 620px;
+  padding: var(--hdr) var(--inset) var(--inset);
+}
+
+.hero-frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--night-2);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-soft),
+    0 40px 80px -40px rgba(0, 0, 0, 0.9);
+  /* Leaving: the panel eases back a few percent, as if the camera pulled away from it. */
+  transform: scale(calc(1 - var(--p, 0) * 0.06));
+  transform-origin: 50% 0;
+  /* Arriving: it opens out from a smaller rectangle. */
+  clip-path: inset(5% 5% 5% 5% round calc(var(--radius) + 8px));
+  transition: clip-path 1300ms var(--ease);
+}
+.hero.on .hero-frame { clip-path: inset(0 0 0 0 round var(--radius)); }
+
+.village {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  opacity: 0;
+  scale: 1.06;
+  transition: opacity 1400ms var(--ease) 100ms, scale 2200ms var(--ease) 100ms;
+}
+.hero.on .village { opacity: 1; scale: 1; }
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 75% at 0% 100%, color-mix(in srgb, var(--night) 82%, transparent) 0%, transparent 62%),
+    linear-gradient(90deg, color-mix(in srgb, var(--night) 62%, transparent) 0%, color-mix(in srgb, var(--night) 30%, transparent) 34%, transparent 52%),
+    linear-gradient(0deg, color-mix(in srgb, var(--night) 88%, transparent) 0%, color-mix(in srgb, var(--night) 35%, transparent) 26%, transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--night) 60%, transparent) 0%, transparent 24%);
+  box-shadow: inset 0 0 140px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* The one outsized word. An outline with a faint fill that fades downwards, so it reads as
+ * carved into the dark rather than printed on it. Never read: aria-hidden.
+ *
+ * Its size and place are NOT set here. useGhostFit (Landing.tsx) measures the room above the copy
+ * and writes left / top / font-size inline: centred over the copy when the band is tall enough
+ * (data-fit="top"), in the column beside the copy behind the Owl when it is not ("side"), and not
+ * at all when neither has room ("none"). The values below are only what it measures against.
+ *
+ * Two elements, because two things move it: the outer one follows the scroll (--p) and the inner
+ * one arrives and carries the light, and an opacity transition on the same element as a
+ * scroll-written opacity would make the scroll lag. */
+.hero-ghost {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--fs-giant);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  /* Leaving: it sinks a little and is gone well before the copy (which rises) could reach it. */
+  transform: translate3d(-50%, calc(var(--p, 0) * 48px), 0);
+  opacity: calc(1 - var(--p, 0) * 3);
+}
+.hero-ghost[data-fit="none"] { visibility: hidden; }
+
+.hero-ghost > span {
+  display: block;
+  color: transparent;
+  /* Layer 1 is a narrow band of lamp light that crosses the word now and then, like a lantern
+   * carried past behind carved glass -- the same light the entry burns in with. Layer 2 is the
+   * resting fill: cream at the crown, a breath of fire-amber at the foot, nothing at the base. */
+  background:
+    linear-gradient(100deg,
+      transparent 42%,
+      color-mix(in srgb, var(--amber) 22%, transparent) 47%,
+      color-mix(in srgb, #ffe2a8 62%, transparent) 50%,
+      color-mix(in srgb, var(--amber) 22%, transparent) 53%,
+      transparent 58%) no-repeat,
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--cream) 17%, transparent) 0%,
+      color-mix(in srgb, var(--amber) 9%, transparent) 62%,
+      transparent 92%);
+  background-size: 320% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;      /* band parked off the left edge */
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.25px color-mix(in srgb, var(--cream) 42%, transparent);
+  opacity: 0;
+  translate: 0 40px;
+  transition: opacity 1600ms var(--ease) 350ms, translate 1600ms var(--ease) 350ms;
+}
+.hero.on .hero-ghost > span {
+  opacity: 1;
+  translate: 0 0;
+  animation: ghost-light 11s linear 1.9s infinite;
+}
+/* The band crosses left to right at a walking pace in about 2.4s, then the word rests dark for
+ * the remaining 8.
+ * Both ends are off the letters, so the jump back at the loop is never seen. */
+@keyframes ghost-light {
+  0%        { background-position: 100% 0, 0 0; }
+  22%, 100% { background-position: 0% 0, 0 0; }
+}
+
+/* --- HUD corner marks --- */
+.hud {
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  border: 0 solid color-mix(in srgb, var(--amber) 70%, transparent);
+  opacity: 0;
+  transition: opacity 900ms var(--ease) 700ms, translate 900ms var(--ease) 700ms;
+}
+.hud-tl { top: 14px; left: 14px; border-top-width: 1.5px; border-left-width: 1.5px; translate: -8px -8px; }
+.hud-tr { top: 14px; right: 14px; border-top-width: 1.5px; border-right-width: 1.5px; translate: 8px -8px; }
+.hud-bl { bottom: 14px; left: 14px; border-bottom-width: 1.5px; border-left-width: 1.5px; translate: -8px 8px; }
+.hud-br { bottom: 14px; right: 14px; border-bottom-width: 1.5px; border-right-width: 1.5px; translate: 8px 8px; }
+.hero.on .hud { opacity: 1; translate: 0 0; }
+
+.hud-label {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 44px;
+  margin: 0;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cream) 55%, transparent);
+  line-height: 18px;
+  opacity: 0;
+  transition: opacity 900ms var(--ease) 850ms;
+}
+.hud-label i { font-style: normal; color: var(--amber); margin: 0 0.45em; }
+.hero.on .hud-label { opacity: 1; }
+
+/* --- copy, bottom left --- */
+.hero-copy {
+  position: absolute;
+  z-index: 4;
+  left: clamp(24px, 4vw, 64px);
+  bottom: clamp(76px, 11vh, 116px);
+  width: min(600px, 52%);
+  /* Leaving: the copy lifts off and fades a little faster than the frame retreats. */
+  transform: translate3d(0, calc(var(--p, 0) * -70px), 0);
+  opacity: calc(1 - var(--p, 0) * 1.6);
+}
+.hero-h {
+  font-size: var(--fs-h2);
+  letter-spacing: var(--ls-h2);
+  line-height: 1.02;
+  max-width: 15ch;
+  margin: 0;
+}
+.hero-h em { font-style: normal; color: var(--amber); }
+.hero-lede {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--cream) 74%, transparent);
+  max-width: 46ch;
+  margin: 20px 0 28px;
+}
+.hero-act { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.hero-copy .eyebrow,
+.hero-lede,
+.hero-act,
+.hero-meta {
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 900ms var(--ease), translate 1000ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms + 200ms);
+}
+.hero.on .hero-copy .eyebrow,
+.hero.on .hero-lede,
+.hero.on .hero-act,
+.hero.on .hero-meta { opacity: 1; translate: 0 0; }
+
+.hero-meta {
+  position: absolute;
+  z-index: 4;
+  left: clamp(24px, 4vw, 64px);
+  right: clamp(24px, 4vw, 64px);
+  bottom: 22px;
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cream) 50%, transparent);
+  pointer-events: none;
+}
+
+.scroll-cue {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  opacity: calc(1 - var(--p, 0) * 4);
+}
+.scroll-cue i {
+  position: relative;
+  width: 1px;
+  height: 34px;
+  overflow: hidden;
+  background: var(--edge);
+}
+.scroll-cue i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -40%;
+  width: 1px;
+  height: 40%;
+  background: var(--amber);
+  animation: cue 2.2s var(--ease) infinite;
+}
+@keyframes cue { to { top: 100%; } }
+
+/* =========================================================================================
+ * the hero Owl -- outside the frame's clip, so it can break the frame and fly over the header
+ * ========================================================================================= */
+.howl-owl {
+  position: absolute;
+  z-index: 60;                 /* over the header: it is allowed to fly through it */
+  width: var(--owl);
+  aspect-ratio: 1;
+  right: clamp(140px, 9vw + 40px, 220px);
+  /* High enough that the ear tufts cross the frame's top edge into the header band. */
+  top: calc(var(--hdr) - var(--owl) * 0.14);
+  pointer-events: none;        /* only the bird itself takes a touch, never its empty box */
+  opacity: 0;
+  translate: 0 36px;
+  scale: 0.92;
+  transition: opacity 1200ms var(--ease) 450ms, translate 1400ms var(--ease) 450ms, scale 1400ms var(--ease) 450ms;
+}
+.hero.on .howl-owl { opacity: 1; translate: 0 0; scale: 1; }
+
+.howl-owl-halo {
+  position: absolute;
+  inset: -28%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--amber) 22%, transparent) 0%, color-mix(in srgb, var(--amber) 7%, transparent) 45%, transparent 72%),
+    radial-gradient(closest-side at 50% 30%, color-mix(in srgb, var(--moon) 10%, transparent), transparent 70%);
+  opacity: 0.8;
+}
+
+.howl-owl-body {
+  position: absolute;
+  inset: 0;
+  perspective: 800px;
+  transform-origin: 55% 70%;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 500ms var(--ease);
+}
+/* Shown once the drawing has decoded (HeroOwl adds .ready), so the lamp never floats alone. */
+.howl-owl.ready .howl-owl-body { opacity: 1; }
+.howl-owl-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.howl-owl-perch,
+.howl-owl-fly {
+  position: absolute;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.6));
+}
+.howl-owl-perch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The flying drawing, scaled so its head lands where the perched head is at the moment of the
+ * swap (the perched drawing has shrunk to 0.78 by then): 180% of the box, head over head. */
+.howl-owl-fly {
+  width: 180%;
+  height: auto;
+  left: -34.5%;
+  top: 16.4%;
+  opacity: 0;
+  transform-origin: 50% 41%;
+}
+
+/* Light behind the keyhole in its chest: a keyhole-shaped lamp laid exactly over the drawn one. */
+.howl-owl-key,
+.perch-key {
+  position: absolute;
+  left: 63.5%;
+  top: 61.7%;
+  width: 6.8%;
+  height: 16%;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 4px color-mix(in srgb, var(--amber) 90%, transparent))
+    drop-shadow(0 0 16px color-mix(in srgb, var(--amber) 60%, transparent));
+}
+.howl-owl-key::before,
+.howl-owl-key::after,
+.perch-key::before,
+.perch-key::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: radial-gradient(circle at 50% 30%, #fff1c2 0%, var(--amber) 48%, #b8621a 100%);
+}
+.howl-owl-key::before,
+.perch-key::before { top: 0; height: 41.5%; border-radius: 50%; }
+.howl-owl-key::after,
+.perch-key::after { top: 35%; height: 65%; clip-path: polygon(24% 0, 76% 0, 96% 100%, 7% 100%); }
+.howl-owl-key { opacity: 0.85; }
+
+.howl-owl-hit {
+  position: absolute;
+  left: 24%;
+  top: 6%;
+  width: 66%;
+  height: 80%;
+  padding: 0;
+  border: 0;
+  border-radius: 45%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.howl-owl.flying .howl-owl-hit { cursor: default; }
+
+/* Feathers and embers shaken loose at take-off. */
+.howl-feather,
+.howl-ember {
+  position: absolute;
+  pointer-events: none;
+  animation: howl-burst var(--d, 1200ms) cubic-bezier(0.15, 0.6, 0.3, 1) forwards;
+}
+.howl-feather {
+  width: 14px;
+  height: 4px;
+  border-radius: 50% 50% 50% 50% / 100% 100% 0 0;
+  background: linear-gradient(90deg, #6b4a2e, #c08850);
+}
+.howl-ember {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffd27a;
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--amber) 70%, transparent);
+}
+@keyframes howl-burst {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); }
+}
+
+/* With motion off, a tap still answers: the keyhole flares. It is light, not travel, so it is
+ * given its own duration back from the reduced-motion clamp. */
+@keyframes howl-pulse {
+  0% { opacity: 0.85; }
+  25% { opacity: 1; filter: drop-shadow(0 0 6px var(--amber)) drop-shadow(0 0 34px var(--amber)); }
+  100% { opacity: 0.85; }
+}
+.howl-owl.pulse .howl-owl-key { animation: howl-pulse 900ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .howl-owl.pulse .howl-owl-key { animation: howl-pulse 900ms ease-out !important; }
+}
+
+/* =========================================================================================
+ * how a night goes
+ * ========================================================================================= */
+.sec-game::after,
+.sec-close::after {
+  /* the plate fades into the page at both ends instead of stopping on a hard edge */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--night) 0%, transparent 22%, transparent 78%, var(--night) 100%);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.step {
+  min-height: clamp(220px, 20vw, 290px);
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--night-2) 70%, transparent), color-mix(in srgb, var(--night) 88%, transparent));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.step-n {
+  font-size: var(--fs-micro);
+  letter-spacing: 0.18em;
+  color: var(--amber);
+  margin-bottom: 32px;
+}
+.step .card-h { margin-top: auto; }
+
+/* =========================================================================================
+ * the secret
+ * ========================================================================================= */
+.sec-secret {
+  background:
+    radial-gradient(60% 50% at 25% 50%, color-mix(in srgb, var(--amber) 6%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, var(--night-2) 50%, var(--night) 100%);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.split-copy p:not(.eyebrow) {
+  font-size: var(--fs-body);
+  color: color-mix(in srgb, var(--cream) 74%, transparent);
+  max-width: 54ch;
+  margin: 0 0 18px;
+}
+.split-copy strong { color: var(--cream); font-weight: 600; }
+.split-copy .aside {
+  margin-top: 28px;
+  padding-left: 18px;
+  border-left: 2px solid color-mix(in srgb, var(--amber) 60%, transparent);
+  font-size: var(--fs-ui);
+  color: var(--cream-dim);
+}
+
+/* The Owl that left the hero arrives here: it comes in on open wings from the top right, beating,
+ * and at touchdown the flying drawing gives way to the perched one. */
+.perch {
+  position: relative;
+  width: min(100%, 500px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.perch-glow {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--amber) 24%, transparent) 0%, color-mix(in srgb, var(--amber) 7%, transparent) 50%, transparent 75%);
+  opacity: 0;
+  transition: opacity 1600ms var(--ease) 900ms;
+}
+.perch-owl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 36px rgba(0, 0, 0, 0.65));
+  opacity: 0;
+  scale: 0.9;
+  transition: opacity 420ms var(--ease) 950ms, scale 700ms var(--ease-spring) 950ms;
+}
+.perch-fly {
+  position: absolute;
+  width: 180%;
+  height: auto;
+  left: -34.5%;
+  top: 16.4%;
+  pointer-events: none;
+  filter: drop-shadow(0 26px 36px rgba(0, 0, 0, 0.6));
+  transform-origin: 50% 41%;
+  opacity: 0;
+  translate: 70% -80%;
+  rotate: 16deg;
+  scale: 0.45;
+  transition:
+    translate 1000ms cubic-bezier(0.2, 0.7, 0.25, 1),
+    rotate 1000ms var(--ease),
+    scale 1000ms var(--ease);
+}
+.perch-key { opacity: 0; transition: opacity 900ms var(--ease) 1250ms; }
+
+.sec.in .perch-glow { opacity: 1; }
+.sec.in .perch-owl { opacity: 1; scale: 1; }
+.sec.in .perch-fly {
+  translate: 0 0;
+  rotate: 0deg;
+  scale: 1;
+  animation:
+    perch-flap 240ms ease-in-out 0s 4 alternate,
+    perch-life 1350ms linear forwards;
+}
+.sec.in .perch-key { opacity: 1; }
+.sec.in .perch-key::before,
+.sec.in .perch-key::after { animation: key-breathe 3.4s ease-in-out 2s infinite; }
+
+/* Seen head-on, a wing on the downstroke is a shorter wing. */
+@keyframes perch-flap { to { transform: scale(0.8, 1.03); } }
+@keyframes perch-life {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  70% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+@keyframes key-breathe { 50% { opacity: 0.7; } }
+
+/* =========================================================================================
+ * the pot
+ * ========================================================================================= */
+.pot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(36px, 4vw, 56px);
+}
+.pot-n {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--amber);
+  white-space: nowrap;
+}
+.pot-l {
+  margin: 12px 0 18px;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.pot-card.wolf {
+  background: linear-gradient(170deg, var(--wolf-deep) 0%, var(--night-2) 72%);
+  border-color: color-mix(in srgb, var(--wolf) 18%, transparent);
+}
+.pot-card.wolf .pot-n { color: var(--wolf); }
+.pot-card.wolf::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--wolf) 12%, transparent), transparent 50%);
+}
+.pot-card.wolf.tilting { border-color: color-mix(in srgb, var(--wolf) 32%, transparent); }
+
+/* =========================================================================================
+ * the masks
+ * ========================================================================================= */
+.masks-in {
+  position: relative;
+  z-index: 1;
+  width: min(1320px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+.masks-copy .sec-lede { margin-bottom: 0; }
+.masks-plane { position: relative; min-width: 0; }
+.masks-plane::after {
+  /* the plane fades out into the night on every side instead of stopping at a box */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--night) 0%, transparent 16%, transparent 86%, var(--night) 100%),
+    linear-gradient(180deg, var(--night) 0%, transparent 14%, transparent 86%, var(--night) 100%);
+}
+
+.wolf-note {
+  margin-top: clamp(48px, 6vw, 88px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 36px);
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--wolf) 18%, transparent);
+  background: linear-gradient(100deg, var(--wolf-deep) 0%, var(--night-2) 62%);
+}
+.wolf-face { width: clamp(88px, 11vw, 150px); }
+.wolf-face img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.6));
+}
+.wolf-note p {
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
+  max-width: 52ch;
+}
+
+/* =========================================================================================
+ * close + footer
+ * ========================================================================================= */
+.sec-close {
+  min-height: 78vh;
+  min-height: 78svh;
+  display: grid;
+  align-items: center;
+}
+.sec-close .sec-lede { margin-bottom: 32px; color: color-mix(in srgb, var(--cream) 82%, transparent); }
+.sec-close::after {
+  /* the three figures stand either side of the line; a pool of dark keeps it readable over them */
+  background:
+    radial-gradient(42% 34% at 50% 50%, color-mix(in srgb, var(--night) 78%, transparent) 0%, transparent 100%),
+    linear-gradient(180deg, var(--night) 0%, transparent 22%, transparent 78%, var(--night) 100%);
+}
+
+.foot {
+  border-top: 1px solid var(--edge-soft);
+  padding: 28px 0 36px;
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+}
+.foot-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+.foot-brand { font-family: var(--display); font-weight: 600; letter-spacing: 0.3em; color: var(--cream); }
+.foot-mid { flex: 1 1 320px; text-align: center; }
+.foot a { color: var(--cream-dim); text-decoration: none; transition: color 200ms var(--ease); }
+.foot a:hover { color: var(--amber); }
+
+/* =========================================================================================
+ * smaller screens
+ * ========================================================================================= */
+/* Below this the header is too narrow for the Owl to stand in it without covering the nav, so it
+ * sits just inside the frame instead. */
+@media (max-width: 1179px) {
+  .howl-owl { top: calc(var(--hdr) + 8px); }
+}
+
+@media (max-width: 1080px) {
+  .steps,
+  .pot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-copy { width: min(560px, 60%); }
+}
+
+@media (max-width: 960px) {
+  .masks-in { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .split-art { order: -1; }
+  .perch { width: min(78%, 420px); }
+}
+
+@media (max-width: 860px) {
+  .landing { --hdr: 56px; --inset: 8px; --radius: 14px; }
+  .top { padding: 0 calc(var(--inset) + 10px); }
+  .top-nav { display: none; }
+  .burger { display: inline-grid; }
+
+  /* The Owl no longer breaks the frame on a phone: the header there is full of buttons. */
+  .howl-owl { right: 5%; top: calc(var(--hdr) + 6px); }
+
+  .hero { min-height: 700px; }
+  .hero-copy {
+    left: 20px;
+    right: 20px;
+    bottom: 30px;
+    width: auto;
+  }
+  .hero-copy .eyebrow { letter-spacing: 0.12em; }
+  /* On a phone the copy fills the lower half of the frame, so that half is shaded properly: the
+   * fire and the talking heads keep the upper half. The stake line moves out (the pot section
+   * says it in full) to give the copy that room. */
+  .hero-veil {
+    background:
+      linear-gradient(0deg, color-mix(in srgb, var(--night) 94%, transparent) 0%, color-mix(in srgb, var(--night) 82%, transparent) 36%, color-mix(in srgb, var(--night) 38%, transparent) 52%, transparent 66%),
+      linear-gradient(180deg, color-mix(in srgb, var(--night) 55%, transparent) 0%, transparent 22%);
+  }
+  .hero-meta,
+  .scroll-cue { display: none; }
+  .hud-label { left: 40px; }
+}
+@media (min-width: 861px) {
+  .menu { display: none; }
+}
+
+@media (max-width: 560px) {
+  .steps,
+  .pot-grid { grid-template-columns: minmax(0, 1fr); }
+  .step { min-height: 0; }
+  .step-n { margin-bottom: 22px; }
+  .wolf-note { grid-template-columns: minmax(0, 1fr); }
+  .foot-mid { text-align: left; order: 3; }
+  .hud-label { display: none; }
+}
+
+@media (max-width: 360px) {
+  .top-play { display: none; }
+}

@@ -1,0 +1,112 @@
+/* The role card: sealed, its flip, and its face. The game room (room.css) places it. */
+
+/* --- the card ----------------------------------------------------------------------------- */
+.r-card {
+  width: clamp(196px, 22vw, 232px);
+  aspect-ratio: 232 / 310;
+  perspective: 1100px;
+}
+.r-card-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 900ms var(--ease);
+}
+.r-card.villager .r-card-in,
+.r-card.wolf .r-card-in { transform: rotateY(180deg); }
+/* Opened on an earlier visit: shown as it is, without the flip. */
+.r-card.still .r-card-in { transition: none; }
+
+.r-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.r-front {
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--amber) 7%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--night-3), var(--night-2));
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
+}
+.r-back { transform: rotateY(180deg); }
+.r-card.villager .r-back {
+  border-color: color-mix(in srgb, var(--amber) 50%, transparent);
+  background:
+    radial-gradient(110% 75% at 50% 35%, color-mix(in srgb, var(--amber) 24%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--night-3), var(--night-2));
+  box-shadow: 0 24px 70px -26px color-mix(in srgb, var(--amber) 45%, transparent);
+}
+.r-card.wolf .r-back {
+  border-color: color-mix(in srgb, var(--wolf) 50%, transparent);
+  background:
+    radial-gradient(110% 75% at 50% 35%, color-mix(in srgb, var(--wolf) 26%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--wolf-deep), var(--night));
+  box-shadow: 0 24px 70px -26px color-mix(in srgb, var(--wolf) 50%, transparent);
+}
+
+.r-seat {
+  justify-self: start;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  color: var(--cream-dim);
+}
+.r-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 35%, transparent);
+}
+.r-icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.r-icon svg .lit { fill: currentColor; stroke: none; }
+.r-card.wolf .r-icon {
+  color: var(--wolf);
+  background: color-mix(in srgb, var(--wolf) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wolf) 40%, transparent);
+}
+.r-card.wolf .r-icon svg { fill: color-mix(in srgb, var(--wolf) 30%, transparent); }
+
+.r-word {
+  font-family: var(--display);
+  font-size: var(--fs-h4);
+  letter-spacing: -0.01em;
+  color: var(--cream);
+}
+.r-card.villager .r-word { color: var(--amber); }
+.r-card.wolf .r-word { color: var(--wolf); }
+.r-handle {
+  font-size: var(--fs-micro);
+  color: var(--cream-dim);
+  letter-spacing: 0.02em;
+}
+
+/* Breaking the seal: the card trembles while Zama's relayer answers. */
+.r-card.busy { animation: r-tremble 460ms ease-in-out infinite; }
+.r-card.busy .r-icon { animation: g-breathe 1s ease-in-out infinite; }
+@keyframes r-tremble {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-1.5px, 0.5px) rotate(-0.6deg); }
+  40% { transform: translate(1.5px, -0.5px) rotate(0.5deg); }
+  60% { transform: translate(-1px, -0.5px) rotate(0.3deg); }
+  80% { transform: translate(1px, 0.5px) rotate(-0.4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-card-in { transition: none; }
+  .r-card.busy,
+  .r-card.busy .r-icon { animation: none; }
+}

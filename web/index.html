@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Howl — the village keeps a secret from itself</title>
+    <meta name="description" content="A fifteen-seat werewolf game where the roles are encrypted on chain. Not hidden by a server you have to trust — hidden by maths." />
+    <meta name="theme-color" content="#0c0d10" />
+    <link rel="icon" type="image/webp" href="/art/owl.webp" />
+
+    <!-- The owl is the first thing on screen and the entry cannot start until it has decoded,
+         so it is fetched at the highest priority the platform offers rather than waiting its
+         turn behind the stylesheet. -->
+    <link rel="preload" as="image" href="/art/owl.webp" fetchpriority="high" />
+
+    <meta property="og:title" content="Howl" />
+    <meta property="og:description" content="Fifteen seats. Two wolves. Nobody can see the cards — not even the house." />
+    <meta property="og:image" content="/art/scene/village.webp" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

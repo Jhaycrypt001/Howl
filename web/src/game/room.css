@@ -1,0 +1,442 @@
+/* The game room: the village, the square, and the player's own column. Built on game.css,
+ * lobby.css (cards, pills, seats' bot tag) and role.css (the card). */
+
+/* The room is the one screen that wants the width: three columns of a live game. */
+.g-main:has(.m-room) { max-width: 1400px; }
+
+.m-room {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: minmax(250px, 0.82fr) minmax(0, 1.45fr) minmax(300px, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "village square role"
+    "village square accuse"
+    "village square mine"
+    "village square pays";
+}
+.m-room.watch {
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "village square note"
+    "village square aside"
+    "village square pays";
+}
+.m-role { grid-area: role; }
+.m-village { grid-area: village; }
+.m-accuse { grid-area: accuse; }
+.m-square { grid-area: square; }
+.m-mine { grid-area: mine; }
+.m-pays { grid-area: pays; }
+.m-note { grid-area: note; }
+.m-aside { grid-area: aside; display: grid; }
+
+/* The village and the square stay in view while the right column scrolls past. */
+.m-village,
+.m-square {
+  position: sticky;
+  top: calc(var(--hdr) + 16px);
+}
+
+.m-room .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.m-room .g-card h2 .num { color: var(--amber); }
+.m-room .g-card p.m-step {
+  margin: 12px 0 0;
+  font-size: var(--fs-small);
+  color: var(--cream);
+  animation: g-breathe 1.6s ease-in-out infinite;
+}
+.m-room .g-card .g-warn { margin-top: 12px; }
+.m-room .g-card .g-warn .g-link { font-size: inherit; }
+
+/* --- tags: you, your partner ------------------------------------------------------------- */
+.m-tag {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  border: 1px solid currentColor;
+}
+.m-tag.you { color: var(--amber); }
+.m-tag.partner { color: var(--wolf); }
+.m-tag.bot { color: var(--cream-dim); }
+.m-tag.whisper { color: var(--cream); border-style: dashed; }
+
+/* --- 5b.5 who heard what ------------------------------------------------------------------- */
+.m-ear { margin: 10px 0 0; color: var(--cream-dim); font-size: var(--fs-small, 0.875rem); }
+.m-line.missed .m-line-text { color: var(--cream-dim); }
+.m-line-missed { margin: 4px 0 0; color: var(--cream-dim); font-size: var(--fs-micro); font-style: italic; }
+
+/* --- your card, small ---------------------------------------------------------------------- */
+.m-role {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.m-role .r-card { width: 112px; }
+.m-role .r-face { padding: 9px 8px 10px; gap: 4px; border-radius: 13px; }
+.m-role .r-icon { width: 40px; height: 40px; }
+.m-role .r-icon svg { width: 19px; height: 19px; }
+.m-role .r-word { font-size: var(--fs-ui); }
+.m-role .r-seat,
+.m-role .r-handle { font-size: 0.6rem; letter-spacing: 0.02em; }
+.m-role .r-handle { text-align: center; line-height: 1.3; }
+.m-role-say h2 { margin-bottom: 8px; }
+.m-role-say h2.m-villager { color: var(--amber); }
+.m-role-say h2.m-wolf { color: var(--wolf); }
+.m-room .m-role-say p { font-size: var(--fs-small); margin-bottom: 10px; }
+.m-room .m-role-say p.m-partner { color: var(--cream); }
+.m-partner .g-addr-mark { vertical-align: -3px; }
+.m-role-say .btn { margin-top: 2px; }
+.game .m-role-say p.g-fine { margin-top: 10px; }
+
+/* --- the village ------------------------------------------------------------------------- */
+.m-village .l-card-head p { color: var(--cream-dim); }
+.m-room .m-village p.m-hint { margin: -6px 0 10px; font-size: var(--fs-small); color: var(--amber); }
+.m-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-seat {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-soft);
+  background: var(--night-3);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: left;
+}
+button.m-seat { cursor: pointer; transition: border-color 160ms var(--ease), background 160ms var(--ease); }
+button.m-seat:hover { border-color: color-mix(in srgb, var(--cream) 28%, transparent); }
+button.m-seat:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.m-seat.mine { border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+.m-seat.partner { border-color: color-mix(in srgb, var(--wolf) 40%, transparent); }
+.m-seat.picked,
+button.m-seat.picked:hover {
+  border-color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 12%, var(--night-3));
+}
+.m-seat-n { font-size: var(--fs-micro); color: var(--cream-dim); }
+.m-seat-who { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.m-seat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Three Moons a seat: filled once sealed. The Moon that's up has a ring. */
+.m-moons { display: inline-flex; gap: 4px; align-items: center; }
+.m-moons i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+}
+.m-moons i.on { background: var(--amber); border-color: var(--amber); }
+.m-moons i.now:not(.on) { border-color: var(--amber); animation: g-breathe 1.6s ease-in-out infinite; }
+.game .m-village p.m-legend { margin-top: 14px; }
+.m-legend .m-moons { vertical-align: 1px; margin-right: 2px; }
+
+/* --- sealing an accusation ------------------------------------------------------------- */
+.m-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--amber);
+  background: color-mix(in srgb, var(--amber) 10%, var(--night-3));
+  color: var(--cream);
+  font-size: var(--fs-ui);
+}
+.m-target-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--night);
+  font-size: var(--fs-micro);
+  color: var(--amber);
+}
+.m-target-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.m-act { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.m-act .g-textbtn { font-size: var(--fs-small); }
+.m-room .m-confirm p { color: var(--cream); margin-bottom: 10px; }
+.m-accuse .g-link { margin-top: 2px; }
+
+/* --- your accusations ---------------------------------------------------------------------- */
+.m-picks { list-style: none; margin: 0; padding: 0; }
+.m-picks li {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge-soft);
+  font-size: var(--fs-small);
+  color: var(--cream);
+}
+.m-picks li:first-child { border-top: 0; padding-top: 0; }
+.m-pick-moon { color: var(--cream-dim); }
+.m-picks li.now .m-pick-moon { color: var(--amber); }
+.m-pick-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-pick-locked { display: inline-flex; align-items: center; gap: 6px; }
+.m-pick-locked svg { width: 14px; height: 14px; fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-pick-tx {
+  font-size: var(--fs-micro);
+  color: var(--cream-dim);
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 3px;
+}
+.m-pick-tx:hover { color: var(--cream); text-decoration-color: var(--amber); }
+
+/* --- the square ---------------------------------------------------------------------------- */
+.m-square {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  height: clamp(520px, calc(100dvh - var(--hdr) - 32px), 880px);
+}
+.m-square-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--edge-soft); }
+.m-square-head .l-card-head { margin-bottom: 8px; }
+.m-room .m-square-head p.m-proof { margin: 0; font-size: var(--fs-small); }
+.m-room .m-square-head p.m-link { display: inline-flex; align-items: center; gap: 8px; color: var(--cream-dim); }
+.m-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cream-dim); }
+.m-link.live .m-dot { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 20%, transparent); }
+.m-link.connecting .m-dot,
+.m-link.down .m-dot { animation: g-breathe 1s ease-in-out infinite; }
+
+.m-lines {
+  /* The containing block for the .l-sr labels inside: without it they escape this scroller's
+   * clip and stretch the page by the whole conversation's height. */
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+.m-empty { padding: 28px 12px; text-align: center; color: var(--cream-dim); font-size: var(--fs-small); }
+.m-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 6px;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.m-divider::before,
+.m-divider::after { content: ""; flex: 1; height: 1px; background: var(--edge-soft); }
+
+.m-line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+}
+.m-line.mine { background: color-mix(in srgb, var(--amber) 7%, transparent); }
+.m-line-seat {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--night-3);
+  font-size: var(--fs-micro);
+  color: var(--cream-dim);
+}
+.m-line.mine .m-line-seat { color: var(--amber); }
+:is(.m-room, .m-said) .m-line p.m-line-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--cream);
+}
+.m-line-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-weight: 500; }
+.m-line-head time { margin-left: auto; flex: none; font-size: var(--fs-micro); color: var(--cream-dim); }
+:is(.m-room, .m-said) .m-line p.m-line-text {
+  margin: 2px 0 0;
+  font-size: var(--fs-ui);
+  color: var(--cream);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.m-line.bad .m-line-text { text-decoration: line-through; text-decoration-color: var(--amber); color: var(--cream-dim); }
+:is(.m-room, .m-said) .m-line p.m-line-why {
+  margin: 6px 0 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--amber);
+  font-size: var(--fs-micro);
+  color: var(--cream);
+}
+
+/* The check mark beside each line: a tick once this browser has verified it. */
+.m-check { flex: none; width: 14px; height: 14px; border-radius: 50%; position: relative; }
+.m-check.checking { border: 1px solid var(--edge); animation: g-breathe 1s ease-in-out infinite; }
+.m-check.ok { background: color-mix(in srgb, var(--amber) 18%, transparent); }
+.m-check.ok::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 2.5px;
+  width: 3.5px;
+  height: 6.5px;
+  border-right: 1.5px solid var(--amber);
+  border-bottom: 1.5px solid var(--amber);
+  transform: rotate(45deg);
+}
+.m-check.bad { border: 1.5px solid var(--amber); }
+.m-check.bad::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--amber); }
+.m-check.old { border: 1px dashed var(--edge); }
+
+.m-say { padding: 12px 14px 16px; border-top: 1px solid var(--edge-soft); }
+.m-say form { display: flex; align-items: center; gap: 10px; }
+.m-say input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--night);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--fs-ui);
+}
+.m-say input::placeholder { color: color-mix(in srgb, var(--cream-dim) 60%, transparent); }
+.m-say input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.m-say input[aria-invalid="true"] { border-color: var(--amber); }
+.m-say input:disabled { opacity: 0.6; }
+.m-count { flex: none; font-size: var(--fs-micro); color: var(--cream-dim); }
+.m-count.over { color: var(--amber); }
+.m-say .btn { flex: none; }
+.game .m-say p.g-fine { margin: 10px 2px 0; font-size: var(--fs-micro); }
+.m-room .m-say .g-warn { margin: 10px 0 0; font-size: var(--fs-small); }
+.game .m-square p.m-only { margin: 0; padding: 14px 22px 18px; border-top: 1px solid var(--edge-soft); }
+
+/* --- what a Moon is worth ------------------------------------------------------------------ */
+.m-weights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.m-weights li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-soft);
+  background: var(--night-3);
+}
+.m-weights li.now { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 9%, var(--night-3)); }
+.m-w-moon,
+.m-w-unit { font-size: var(--fs-micro); color: var(--cream-dim); }
+.m-w-pts { font-family: var(--display); font-size: var(--fs-h4); color: var(--cream); line-height: 1.1; }
+.m-weights li.now .m-w-pts { color: var(--amber); }
+.m-room .m-pays > p { font-size: var(--fs-small); }
+.m-pot { display: grid; gap: 8px; margin: 0; }
+.m-pot > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; font-size: var(--fs-small); }
+.m-pot dt { color: var(--cream-dim); }
+.m-pot dd { margin: 0; color: var(--cream); }
+
+/* =========================================================================================
+ * smaller screens
+ * ========================================================================================= */
+/* Tablets and small laptops: two columns. The card and the accusation share the top row. */
+@media (max-width: 1180px) {
+  .m-room {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "role accuse"
+      "village square"
+      "mine pays";
+  }
+  .m-room.watch {
+    grid-template-rows: none;
+    grid-template-areas:
+      "note note"
+      "village square"
+      "aside pays";
+  }
+  .m-village,
+  .m-square { position: static; }
+  .m-square { height: clamp(480px, 70dvh, 760px); }
+}
+
+/* Phones: one column, in the order a turn is played. */
+@media (max-width: 760px) {
+  .m-room,
+  .m-room.watch { grid-template-columns: minmax(0, 1fr); }
+  .m-room {
+    grid-template-areas:
+      "role"
+      "village"
+      "accuse"
+      "square"
+      "mine"
+      "pays";
+  }
+  .m-room.watch {
+    grid-template-areas:
+      "note"
+      "village"
+      "square"
+      "pays"
+      "aside";
+  }
+  .m-square { height: 72dvh; min-height: 420px; }
+  .m-role { gap: 14px; }
+  .m-role .r-card { width: 96px; }
+  .m-square-head { padding: 16px 16px 12px; }
+  .m-lines { padding: 8px 6px; }
+  .m-say { padding: 10px 10px 14px; }
+  .m-say .m-count { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-moons i.now:not(.on),
+  .m-check.checking,
+  .m-link .m-dot,
+  .m-room .g-card p.m-step { animation: none; }
+}
+
+/* --- 5b.5 the reveal's "What was said": the Night's chat, every line out --------------------- */
+.m-said { grid-area: auto; position: static; height: auto; max-height: clamp(420px, 80dvh, 760px); }
+.m-said .m-square-head .m-ear { margin: 0 0 6px; }
+.m-said .m-square-head .m-proof { margin: 0; color: var(--cream-dim); font-size: var(--fs-small); }
+.m-said .m-line p.m-line-heard,
+.m-said .m-line p.m-line-missed { margin: 4px 0 0; color: var(--cream-dim); font-size: var(--fs-micro); line-height: 1.5; }
+.m-said .m-line p.m-line-missed { font-style: italic; }
+.m-said .m-line { padding: 10px 12px; }
+.m-said .m-lines { padding: 6px 14px 14px; gap: 4px; }
+.m-said .m-square-head { padding: 22px 24px 16px; }

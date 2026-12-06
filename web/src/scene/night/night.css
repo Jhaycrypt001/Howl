@@ -1,0 +1,378 @@
+/* The Night, full window: the countdown, the bar, your card and the chat over the square.
+ *
+ * Glass like everything else on the scene: dark enough to read over the fire. Errors are cream on
+ * an amber rule, never red; the wolf's colour is only ever a word, never a button. */
+
+.nt-bar,
+.nt-card,
+.nt-chat,
+.nt-chat-open,
+.nt-in {
+  background: color-mix(in srgb, var(--night) 76%, transparent);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--cream);
+}
+
+/* In the full window the bar owns the top edge: the accusation and the card's nudge sit under it. */
+.st.full .st-accuse,
+.st.full .st-hint { top: 66px; }
+
+/* --- the countdown ------------------------------------------------------------------------------ */
+.nt-count {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(3, 5, 11, 0.55), transparent 75%);
+}
+.nt-count p { margin: 0; }
+.nt-count-title {
+  font-family: var(--display);
+  font-size: clamp(2rem, 7cqi, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--moon);
+  text-shadow: 0 0 34px color-mix(in srgb, var(--moon) 40%, transparent), 0 2px 14px rgba(0, 0, 0, 0.7);
+  animation: nt-title 1.6s var(--ease) both;
+}
+.nt-count-n {
+  font-family: var(--display);
+  font-size: clamp(5rem, 22cqi, 12rem);
+  font-weight: 500;
+  line-height: 0.9;
+  color: var(--amber);
+  text-shadow: 0 0 48px color-mix(in srgb, var(--amber) 45%, transparent), 0 3px 18px rgba(0, 0, 0, 0.7);
+  animation: nt-beat 1s var(--ease) both;
+}
+.nt-count-sub {
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+  color: var(--cream-dim);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+@keyframes nt-title {
+  0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+  18% { opacity: 1; transform: none; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes nt-beat {
+  0% { opacity: 0; transform: scale(1.35); }
+  20% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: scale(0.94); }
+}
+
+/* --- the bar --------------------------------------------------------------------------------- */
+.nt-bar {
+  position: absolute;
+  left: 12px;
+  right: 150px;
+  top: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 40px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  width: max-content;
+  max-width: calc(100% - 162px);
+  flex-wrap: wrap;
+}
+.nt-bar p { margin: 0; font-size: var(--fs-small); white-space: nowrap; }
+.nt-gap { flex: 1; }
+.nt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--cream-dim);
+  font: inherit;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.nt-btn:hover { color: var(--cream); border-color: var(--amber-dim); }
+.nt-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.nt-table { color: var(--cream-dim); max-width: 26ch; overflow: hidden; text-overflow: ellipsis; }
+.nt-table-name { color: var(--cream); }
+.nt-moon { color: var(--moon); }
+.nt-moon .num { color: var(--cream); }
+.nt-moon.blood { color: color-mix(in srgb, var(--wolf) 80%, var(--moon)); }
+.nt-moon.late .num { color: var(--amber); }
+.nt-seals { color: var(--cream-dim); }
+.nt-seals .num { color: var(--amber); }
+
+/* --- your card -------------------------------------------------------------------------------- */
+.nt-card {
+  position: absolute;
+  left: 12px;
+  top: 62px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+}
+.nt-card:not(:has(button)) { padding-right: 14px; }
+.nt-card.villager .nt-card-what { color: var(--moon); }
+.nt-card.wolf .nt-card-what { color: var(--wolf); }
+.nt-card-sub { color: var(--cream-dim); }
+.nt-card-sub .num { color: var(--cream); }
+.nt-card-open {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent);
+  background: transparent;
+  color: var(--amber);
+  font: inherit;
+  cursor: pointer;
+}
+.nt-card-open:hover { border-color: var(--amber); color: var(--cream); }
+
+/* --- the chat --------------------------------------------------------------------------------- */
+.nt-chat {
+  position: absolute;
+  left: 12px;
+  bottom: 16px;
+  z-index: 5;
+  width: min(380px, calc(100% - 24px));
+  max-height: min(44%, 420px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.nt-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 6px 14px;
+  border-bottom: 1px solid var(--edge-soft);
+}
+.nt-chat-head p { margin: 0; font-size: var(--fs-micro); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream-dim); }
+.nt-link { letter-spacing: 0; text-transform: none; color: var(--amber); }
+.nt-x {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cream-dim);
+  cursor: pointer;
+}
+.nt-x:hover { color: var(--cream); }
+.nt-lines {
+  list-style: none;
+  margin: 0;
+  padding: 8px 14px;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  min-height: 60px;
+  scrollbar-width: thin;
+}
+.nt-line { font-size: var(--fs-small); line-height: 1.4; overflow-wrap: anywhere; }
+.nt-line.old { opacity: 0.62; }
+.nt-line-n { color: var(--amber); font-size: var(--fs-micro); margin-right: 6px; }
+.nt-line-name { color: var(--cream-dim); margin-right: 6px; }
+.nt-line.mine .nt-line-name { color: var(--amber); }
+.nt-line-tag {
+  margin-right: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.nt-line-tag.whisper { border-style: dashed; color: var(--cream); }
+.nt-line-body { color: var(--cream); }
+.nt-line.missed .nt-line-body { color: var(--cream-dim); }
+.nt-line-missed { display: block; margin-top: 2px; font-size: var(--fs-micro); font-style: italic; color: var(--cream-dim); }
+/* 5b.5 the hearing rule, under the chat's head */
+.nt-ear { margin: 0; padding: 4px 10px 0; font-size: var(--fs-micro); color: var(--cream-dim); }
+.nt-line.bad .nt-line-body { text-decoration: line-through; color: var(--cream-dim); }
+.nt-line-why { display: block; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--amber); font-size: var(--fs-micro); color: var(--cream); }
+.nt-none { font-size: var(--fs-small); color: var(--cream-dim); }
+.nt-say {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--edge-soft);
+}
+.nt-say input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: rgba(3, 5, 11, 0.6);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--fs-small);
+}
+.nt-say input:focus { outline: none; border-color: var(--amber-dim); }
+.nt-send {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--amber);
+  color: var(--night);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-send:disabled { opacity: 0.45; cursor: default; }
+.nt-only,
+.nt-fine { margin: 0; padding: 0 14px 10px; font-size: var(--fs-micro); color: var(--cream-dim); }
+.nt-only { padding-top: 8px; border-top: 1px solid var(--edge-soft); }
+.nt-warn {
+  margin: 0 14px 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--amber);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--cream);
+}
+.nt-chat-open {
+  position: absolute;
+  left: 12px;
+  bottom: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.nt-unread {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--night);
+  font-size: var(--fs-micro);
+  text-align: center;
+}
+
+/* --- back in, from the page ------------------------------------------------------------------- */
+.nt-in {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.nt-in:hover { border-color: var(--amber); }
+.nt-in svg { color: var(--amber); }
+
+@container st (max-width: 640px) {
+  .nt-bar { right: 12px; max-width: calc(100% - 24px); top: 56px; gap: 4px 10px; }
+  .nt-bar .nt-btn:not(.nt-out) span { display: none; }
+  /* the bar wraps to two rows here; what sits under it follows its measured bottom (--bar-b) */
+  .nt-card { top: calc(var(--bar-b, 98px) + 10px); }
+  .st.full .st-accuse,
+  .st.full .st-hint { top: calc(var(--bar-b, 98px) + 52px); max-width: calc(100% - 24px); }
+  /* the open chat spans the width: walking and what E would do sit just above it */
+  .st.full .nt-foot { bottom: calc(var(--chat-h, 0px) + 28px); }
+  .nt-chat { max-height: 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-count-title,
+  .nt-count-n { animation: none; }
+}
+
+/* --- walking the square ------------------------------------------------------------------------ */
+/* What E would do sits bottom centre, clear of the chat; the keys' help moves to the bottom right,
+ * since the bar owns the top edge. */
+.st.full .hw-help { top: auto; left: auto; right: 12px; bottom: 16px; max-width: 320px; }
+.nt-note {
+  margin: 0;
+  max-width: 340px;
+  padding: 8px 14px 8px 12px;
+  border-left: 2px solid var(--amber);
+  border-radius: 4px 12px 12px 4px;
+  background: color-mix(in srgb, var(--night) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--cream);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  animation: st-rise 260ms var(--ease) both;
+}
+@container st (max-width: 760px) {
+  /* the chat holds the bottom left: walking goes to the bottom right */
+  .st.full .nt-foot { left: auto; right: 12px; translate: none; align-items: flex-end; max-width: calc(100% - 140px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-note { animation: none; }
+}
+
+/* --- the map ------------------------------------------------------------------------------------ */
+/* Top right, under the sound switch: the accusation and the card's nudge stay centred between it and
+ * the card on the left, and on a phone move to the left edge under the card. */
+/* The size lives on the pieces that use it, not on .st: a container query can style what is inside
+ * the container but never the container itself, so a --map set on .st there would never change. */
+.st.full .nt-map,
+.st.full .st-accuse,
+.st.full .st-hint { --map: 168px; }
+.nt-map {
+  position: absolute;
+  right: 12px;
+  top: 62px;
+  z-index: 3;
+  width: var(--map);
+  height: var(--map);
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.st.full:has(.nt-map) .st-accuse,
+.st.full:has(.nt-map) .st-hint { max-width: calc(100% - 2 * (var(--map) + 24px)); }
+@container st (max-width: 760px) {
+  .st.full .nt-map,
+  .st.full .st-accuse,
+  .st.full .st-hint { --map: 120px; }
+}
+@container st (max-width: 640px) {
+  .st.full .nt-map,
+  .st.full .st-accuse,
+  .st.full .st-hint { --map: 92px; }
+  .nt-map { top: calc(var(--bar-b, 98px) + 10px); }
+  .st.full:has(.nt-map) .st-accuse,
+  .st.full:has(.nt-map) .st-hint { left: 12px; translate: none; max-width: calc(100% - var(--map) - 36px); }
+}

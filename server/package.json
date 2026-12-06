@@ -1,0 +1,38 @@
+{
+  "name": "@howl/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Howl's server: X login, seat passes, the faucet, the chat relay and the keeper that drives every table on chain.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env src/main.ts",
+    "start": "node --env-file-if-exists=../.env src/main.ts",
+    "keeper": "node --env-file-if-exists=../.env src/keeper/main.ts",
+    "bots": "node --env-file-if-exists=../.env src/bots/fund.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "smoke": "node --env-file-if-exists=../.env src/smoke.ts",
+    "smoke:auth": "node --env-file-if-exists=../.env src/auth/smoke.ts",
+    "smoke:seats": "node --env-file-if-exists=../.env src/seats/smoke.ts",
+    "smoke:faucet": "node --env-file-if-exists=../.env src/faucet/smoke.ts",
+    "smoke:chat": "node --env-file-if-exists=../.env src/relay/smoke.ts",
+    "smoke:keeper": "node --env-file-if-exists=../.env src/keeper/smoke.ts",
+    "smoke:lobby": "node --env-file-if-exists=../.env src/tables/smoke.ts",
+    "smoke:reveal": "node --env-file-if-exists=../.env src/tables/reveal-smoke.ts",
+    "smoke:hollow": "node --env-file-if-exists=../.env src/hollow/smoke.ts",
+    "smoke:night": "node --env-file-if-exists=../.env src/night/smoke.ts",
+    "smoke:near": "node --env-file-if-exists=../.env src/night/smoke-near.ts",
+    "bots:e2e": "node --env-file-if-exists=../.env src/bots/e2e.ts"
+  },
+  "dependencies": {
+    "@howl/shared": "*",
+    "@zama-fhe/sdk": "3.8.0",
+    "viem": "^2.40.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.0",
+    "typescript": "^5.9.3"
+  }
+}

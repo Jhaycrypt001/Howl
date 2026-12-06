@@ -1,0 +1,102 @@
+/* The box a screen leaves for the village, and the host that carries the canvas between boxes.
+ *
+ * Loaded with hole.tsx, ahead of the scene's own code: the veil below is what shows while three.js
+ * is still on its way, so it has to be styled before scene.css arrives. */
+
+.stage-hole {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  border: 1px solid var(--edge-soft);
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgba(242, 180, 67, 0.08), transparent 60%),
+    #03050b;
+}
+/* The Night, full window: over the page and its header, edge to edge. */
+div.stage-hole.full {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+html.st-full-on,
+html.st-full-on body { overflow: hidden; overscroll-behavior: none; }
+
+.stage-slot {
+  position: absolute;
+  inset: 0;
+}
+.stage-host {
+  position: absolute;
+  inset: 0;
+}
+
+/* The veil while the village loads: one line and a bar that only goes forward. */
+.st-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background:
+    radial-gradient(70% 60% at 50% 62%, rgba(242, 180, 67, 0.1), transparent 70%),
+    #03050b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms var(--ease);
+}
+.st-veil.on { opacity: 1; pointer-events: auto; }
+.st-veil-say {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  color: var(--cream-dim);
+}
+.st-veil-bar {
+  width: 132px;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--edge);
+}
+.st-veil-bar span {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease);
+}
+
+/* No WebGL here: the panels carry the game, and the box says so. */
+.st-off {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+.st-off p {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--cream-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-veil,
+  .st-veil-bar span { transition: none; }
+}
+
+html.st-full-on .g-view { animation: none; }

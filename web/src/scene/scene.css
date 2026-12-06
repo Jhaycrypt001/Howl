@@ -1,0 +1,415 @@
+/* The few words laid over the village: the Moon's name as it rises, the name over the seat under
+ * your pointer, your accusation, the nudge toward your card, the Owl's line, and the sound switch.
+ *
+ * Sized by the box the scene sits in, not the window: the same scene is a band on the tables page
+ * and the whole top of the game room. */
+
+.st {
+  position: absolute;
+  inset: 0;
+  container: st / size;
+  color: var(--cream);
+}
+.st canvas {
+  display: block;
+  /* taps reach the figures; a vertical drag still scrolls the page past the scene */
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+.st.ready canvas { opacity: 1; }
+
+/* Glass for everything that sits on the scene: dark enough to read over the fire. */
+.st-tag,
+.st-accuse,
+.st-hint,
+.st-owl,
+.st-sound {
+  background: color-mix(in srgb, var(--night) 74%, transparent);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* --- the Moon, rising ------------------------------------------------------------------------ */
+.st-moon {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  z-index: 2;
+  translate: -50% 0;
+  text-align: center;
+  pointer-events: none;
+  animation: st-moon 4s var(--ease) both;
+}
+.st-moon p { margin: 0; }
+.st-moon-name {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 6.5cqi, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--moon);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--moon) 45%, transparent), 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+/* The third Moon is the blood Moon: its title takes the moon's own red. A title, never a button. */
+.st-moon.blood .st-moon-name {
+  color: color-mix(in srgb, var(--wolf) 82%, var(--moon));
+  text-shadow: 0 0 30px color-mix(in srgb, var(--wolf) 40%, transparent), 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.st-moon p.st-moon-sub {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+@keyframes st-moon {
+  0% { opacity: 0; transform: translateY(10px); letter-spacing: 0.04em; }
+  18% { opacity: 1; transform: none; letter-spacing: 0; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* --- the name over the seat under your pointer ----------------------------------------------- */
+.st-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+  will-change: transform;
+}
+.st-tag:empty { display: none; }
+.st-tag-n { color: var(--amber); font-size: var(--fs-micro); }
+.st-tag-name { color: var(--cream); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+.st-tag-you {
+  font-size: var(--fs-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber-dim);
+}
+
+/* --- walking the Hollow ---------------------------------------------------------------------- */
+.st:focus { outline: none; }
+.st:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 18px; }
+/* while you walk, a drag turns the view and the stick steers: the page doesn't scroll under them */
+.st.walking,
+.st.walking canvas { touch-action: none; }
+
+.hw-near,
+.hw-walk,
+.hw-help,
+.hw-acts button {
+  background: color-mix(in srgb, var(--night) 74%, transparent);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--cream);
+  font: inherit;
+}
+.hw-foot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + var(--owl-lift, 0px));
+  transition: bottom 260ms var(--ease);
+  z-index: 4;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+.hw-near {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: 100%;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.hw-near:hover { border-color: var(--amber); }
+.hw-near-what { color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hw-near-act { color: var(--amber); white-space: nowrap; }
+.hw-walk {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+  cursor: pointer;
+}
+.hw-walk:hover { color: var(--cream); border-color: var(--amber-dim); }
+.hw-near:focus-visible,
+.hw-walk:focus-visible,
+.hw-acts button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.st kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  color: var(--amber);
+}
+.hw-help {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 3;
+  margin: 0;
+  max-width: calc(100% - 150px);
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: var(--fs-micro);
+  line-height: 1.9;
+  color: var(--cream-dim);
+  pointer-events: none;
+}
+.hw-acts {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hw-acts button {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+}
+.hw-acts .hw-done { color: var(--amber); }
+/* who else is here, under the sound button */
+.hw-crowd {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  z-index: 3;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--night) 74%, transparent);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: var(--cream-dim);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hw-crowd-lost {
+  max-width: min(260px, calc(100% - 24px));
+  border: 0;
+  border-left: 2px solid var(--amber);
+  border-radius: 4px;
+  color: var(--cream);
+  white-space: normal;
+}
+/* the stick: drawn where the thumb lands, the knob under it */
+.hw-stick {
+  position: absolute;
+  left: -56px;
+  top: -56px;
+  z-index: 3;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--night) 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease);
+}
+.hw-stick span {
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cream) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cream) 35%, transparent);
+}
+@container st (max-width: 560px) {
+  .hw-foot { bottom: calc(10px + var(--owl-lift, 0px)); max-width: calc(100% - 100px); left: 12px; translate: none; align-items: flex-start; }
+  .hw-near { flex-wrap: wrap; row-gap: 2px; }
+}
+
+/* --- your accusation, picked in the square --------------------------------------------------- */
+.st-accuse {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  z-index: 4;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 132px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  animation: st-rise 360ms var(--ease) both;
+}
+.st-accuse p { margin: 0; }
+.st-accuse-who { font-size: var(--fs-small); color: var(--cream-dim); }
+.st-accuse-who .num { color: var(--amber); }
+.st-accuse-name { color: var(--cream); }
+.st-accuse-acts { display: flex; gap: 8px; }
+.st-accuse .btn { font-size: var(--fs-small); padding: 0.6em 1em; }
+.st-accuse .btn:disabled { opacity: 0.55; cursor: progress; transform: none; }
+.st-accuse p.st-accuse-fine { flex-basis: 100%; font-size: var(--fs-micro); color: var(--cream-dim); }
+.st-accuse .st-warn {
+  flex-basis: 100%;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--cream);
+  padding-left: 10px;
+  border-left: 2px solid var(--amber);
+}
+
+/* --- the nudge toward your face-down card ---------------------------------------------------- */
+.st-hint {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  z-index: 3;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 132px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--cream);
+  pointer-events: none;
+  animation: st-rise 500ms var(--ease) both;
+}
+@keyframes st-rise {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- the Owl ------------------------------------------------------------------------------- */
+.st-owl {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 4;
+  width: max-content;
+  max-width: min(620px, calc(100% - 32px));
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease);
+}
+.st-owl.on { opacity: 1; transform: translate(-50%, 0); }
+/* nothing to say: no empty glass left on the scene */
+.st-owl:not(.on) { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.st-owl-icon { flex: none; color: var(--amber); margin-top: 1px; }
+.st-owl p {
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  color: var(--cream);
+  text-wrap: pretty;
+}
+.st-owl-rest { visibility: hidden; }
+
+/* --- sound ------------------------------------------------------------------------------- */
+.st-sound {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 9px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  cursor: pointer;
+  transition: color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.st-sound:hover { color: var(--cream); border-color: var(--amber-dim); }
+.st-sound[aria-pressed="true"] { color: var(--cream); }
+.st-sound[aria-pressed="true"] svg { color: var(--amber); }
+.st-sound:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* For screen readers only: the Owl's lines, read once each. */
+.st-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- a narrow scene (a phone, or a narrow column) ----------------------------------------- */
+@container st (max-width: 560px) {
+  .st-sound span { display: none; }
+  .st-sound { padding: 8px; }
+  .st-accuse,
+  .st-hint {
+    left: 12px;
+    right: 56px;
+    translate: none;
+    width: auto;
+    max-width: none;
+  }
+  .st-accuse { justify-content: space-between; padding: 8px 8px 8px 12px; }
+  .st-owl { bottom: 10px; max-width: calc(100% - 20px); padding: 8px 12px 8px 10px; }
+  .st-owl p { font-size: var(--fs-small); }
+}
+@container st (max-height: 300px) {
+  .st-moon { top: 12%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st canvas,
+  .st-tag,
+  .st-owl,
+  .hw-foot,
+  .st-sound { transition: none; }
+  .st-moon,
+  .st-accuse,
+  .st-hint { animation: none; }
+}

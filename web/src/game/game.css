@@ -1,0 +1,723 @@
+/* The game screen, at /play. Loaded with the game's own chunk, never with the landing page.
+ *
+ * Same lamps as the site: amber is for things you can press and for your own money, moon blue is
+ * the chain's own light (the live dot), and salmon still belongs to the wolf alone: here it only
+ * colours the wolves' share of the pot. Errors are cream on an amber rule, never red.
+ */
+
+.game {
+  --hdr: 64px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --chip: 38px;
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 460px at 78% -220px, color-mix(in srgb, var(--moon) 9%, transparent), transparent 70%),
+    radial-gradient(900px 400px at 8% -260px, color-mix(in srgb, var(--amber) 6%, transparent), transparent 70%),
+    var(--night);
+}
+.g-loading { min-height: 100vh; background: var(--night); }
+
+.g-skip {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--night);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.g-skip:focus { top: 10px; }
+
+/* =========================================================================================
+ * header
+ * ========================================================================================= */
+.g-head {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  transition: background 320ms var(--ease), border-color 320ms var(--ease);
+}
+.g-head.stuck,
+.g-head.sheet-open {
+  background: color-mix(in srgb, var(--night) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom-color: var(--edge-soft);
+}
+
+.g-bar {
+  height: var(--hdr);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 var(--gutter);
+}
+.g-bar .brand { flex: none; }
+
+.g-tabs { display: flex; gap: 2px; }
+.g-tabs a {
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 200ms var(--ease), background 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.g-tabs a:hover { color: var(--cream); background: color-mix(in srgb, var(--cream) 5%, transparent); }
+.g-tabs a[aria-current="page"] {
+  color: var(--cream);
+  background: color-mix(in srgb, var(--amber) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 34%, transparent);
+}
+.g-tabs-row { display: none; }
+
+.g-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.g-wide { display: contents; }
+
+/* --- chips: the shared shape of everything on the right ---------------------------------- */
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--chip);
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--night-2) 80%, transparent);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background 200ms var(--ease);
+}
+.g-chip:hover,
+.g-chip.on { border-color: color-mix(in srgb, var(--cream) 28%, transparent); background: var(--night-3); }
+.g-caret { width: 10px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: 0.55; transition: rotate 220ms var(--ease); }
+.g-chip.on .g-caret { rotate: 180deg; }
+
+/* --- connect wallet: one tap opens the browser's own wallet -------------------------------- */
+.g-cw { display: inline-flex; align-items: stretch; }
+.g-cw > .g-popwrap { display: flex; }
+.g-cw .g-chip,
+.g-getwallet.g-chip { border-color: color-mix(in srgb, var(--amber) 55%, transparent); text-decoration: none; }
+.g-cw .g-chip:hover,
+.g-cw .g-chip.on,
+.g-getwallet.g-chip:hover { background: color-mix(in srgb, var(--amber) 12%, transparent); border-color: var(--amber); }
+.g-cw-main { gap: 8px; }
+.g-cw-main img { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+/* With a second wallet installed, the arrow beside the button lists the others. The two halves
+   read as one pill, sharing the seam. */
+.g-cw:has(.g-cw-more) .g-cw-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.g-cw-more .g-chip { height: auto; padding: 0 12px; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.g-cw .g-chip:hover,
+.g-cw .g-chip.on { position: relative; z-index: 1; }
+.g-cw.big .g-cw-more .g-chip:not(:hover, .on) { background: transparent; }
+/* The big one sits at the left of the page or sheet, so its menu opens under the whole button
+   from its left edge; hung off the arrow it would run off a phone's screen. */
+.g-cw.big { position: relative; }
+.g-cw.big > .g-popwrap { position: static; }
+.g-cw.big .g-pop { left: 0; right: auto; }
+.btn.g-wait { cursor: progress; color: var(--cream-dim); }
+
+.g-skel { width: 118px; cursor: default; animation: g-breathe 1.4s ease-in-out infinite; }
+.g-off,
+.g-wait { cursor: default; color: var(--cream-dim); }
+.g-wait { cursor: progress; }
+
+.g-signin { height: var(--chip); padding: 0 14px; font-size: var(--fs-small); }
+.g-xlogo { width: 13px; height: 13px; fill: currentColor; flex: none; }
+
+.g-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; }
+.g-avatar-none { display: inline-grid; place-items: center; background: var(--night-3); color: var(--cream-dim); font-size: var(--fs-micro); }
+.g-handle { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; }
+.g-addr-mark { display: inline-block; width: 16px; height: 16px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.g-flag {
+  font-size: var(--fs-micro);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--amber) 18%, transparent);
+  color: var(--amber);
+}
+
+/* --- the network ------------------------------------------------------------------------- */
+.g-net {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--chip);
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-soft);
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 200ms var(--ease), border-color 200ms var(--ease);
+}
+a.g-net:hover { color: var(--cream); border-color: var(--edge); }
+.g-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--cream-dim); }
+.g-net.live .g-dot { background: var(--moon); animation: g-live 2.4s ease-out infinite; }
+.g-net.checking .g-dot { animation: g-breathe 1s ease-in-out infinite; }
+.g-net.down .g-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--cream-dim); }
+.g-block { font-size: var(--fs-micro); animation: g-tick 1.4s var(--ease); }
+
+@keyframes g-live {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--moon) 60%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+@keyframes g-tick { from { color: var(--moon); } }
+@keyframes g-breathe { 50% { opacity: 0.45; } }
+
+/* --- the balance ------------------------------------------------------------------------- */
+.g-bal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--chip);
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--amber) 28%, transparent);
+  background: color-mix(in srgb, var(--amber) 6%, transparent);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.g-bal:has(.g-reveal) { padding-right: 4px; }
+.g-unit { font-size: var(--fs-micro); letter-spacing: 0.08em; color: var(--cream-dim); }
+.g-mask { letter-spacing: 0.1em; }
+.g-bal.reading .g-mask { animation: g-breathe 1.2s ease-in-out infinite; }
+.g-amount { color: var(--amber); }
+.g-reveal {
+  margin-left: 6px;
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--night);
+  font: inherit;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: filter 200ms var(--ease), background 200ms var(--ease);
+}
+.g-reveal:hover { filter: brightness(1.08); }
+.g-reveal:disabled { cursor: progress; opacity: 0.7; }
+.g-bal.open .g-reveal { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 1px var(--edge); }
+.g-bal.open .g-reveal:hover { background: var(--night-3); }
+
+/* --- the pop-over menus ------------------------------------------------------------------ */
+.g-popwrap { position: relative; }
+.g-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: max-content;
+  min-width: 250px;
+  max-width: min(340px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  background: var(--night-2);
+  box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.75);
+  animation: g-pop-in 180ms var(--ease);
+}
+@keyframes g-pop-in { from { opacity: 0; translate: 0 -6px; } }
+
+.g-menu { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-small); }
+.g-menu > p { margin: 0; padding: 8px 10px; }
+.g-menu-title { font-size: var(--fs-micro); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--cream-dim); }
+.g-menu-who { display: flex; flex-direction: column; }
+.g-menu-who span:first-child { font-weight: 600; }
+.g-menu > .g-menu-note { font-size: var(--fs-micro); color: var(--cream-dim); padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--edge-soft); }
+.g-menu > .g-fulladdr { font-size: var(--fs-micro); color: var(--cream-dim); word-break: break-all; padding-top: 0; }
+.g-menu > .g-menu-err { font-size: var(--fs-micro); border-left: 2px solid var(--amber); margin: 2px 10px 6px; padding: 2px 0 2px 10px; }
+.g-menu > button,
+.g-menu > a {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 160ms var(--ease);
+}
+.g-menu > button:hover,
+.g-menu > a:hover { background: var(--night-3); }
+.g-menu > .g-primary { background: var(--amber); color: var(--night); font-weight: 600; text-align: center; margin-bottom: 4px; }
+.g-menu > .g-primary:hover { background: var(--amber); filter: brightness(1.08); }
+
+.g-wallets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.g-wallets button,
+.g-wallets a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-soft);
+  background: color-mix(in srgb, var(--night-3) 70%, transparent);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background 200ms var(--ease);
+}
+.g-wallets a:hover,
+.g-wallets button:hover { border-color: color-mix(in srgb, var(--amber) 55%, transparent); background: var(--night-3); }
+.g-wallets img,
+.g-wicon { width: 24px; height: 24px; border-radius: 6px; flex: none; }
+.g-wicon { background: var(--edge); }
+.g-wicon-key {
+  background: var(--night-3) no-repeat center / 16px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efe8d8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8' cy='12' r='3.6'/%3E%3Cpath d='M11.6 12H20M17 12v3M20 12v2.4'/%3E%3C/svg%3E");
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.g-wname { display: flex; flex-direction: column; gap: 2px; }
+.g-wname small { font-size: var(--fs-micro); color: var(--cream-dim); }
+
+/* --- one line of news -------------------------------------------------------------------- */
+.g-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px var(--gutter);
+  font-size: var(--fs-small);
+  background: color-mix(in srgb, var(--amber) 9%, var(--night));
+  border-top: 1px solid color-mix(in srgb, var(--amber) 24%, transparent);
+  animation: g-pop-in 240ms var(--ease);
+}
+.g-notice button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cream-dim);
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+.g-notice button:hover { color: var(--cream); background: color-mix(in srgb, var(--cream) 6%, transparent); }
+
+/* --- the phone sheet --------------------------------------------------------------------- */
+.game .g-burger { display: none; }
+.sheet-open .g-burger span:first-child { transform: translateY(3.25px) rotate(45deg); }
+.sheet-open .g-burger span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+.g-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow-y: auto;
+  padding: calc(var(--hdr) + 72px) var(--gutter) 32px;
+  background: color-mix(in srgb, var(--night) 96%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms var(--ease), visibility 0s linear 320ms;
+}
+.g-sheet.open { opacity: 1; visibility: visible; transition: opacity 320ms var(--ease), visibility 0s; }
+.g-sheet-in { display: grid; gap: 30px; max-width: 520px; }
+.g-sheet-in section { padding-bottom: 26px; border-bottom: 1px solid var(--edge-soft); }
+.g-sheet-in section:last-child { border-bottom: 0; }
+.g-sheet-h {
+  margin: 0 0 14px;
+  font-family: var(--body);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.g-sheet-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-ui); }
+.g-sheet-row .btn { margin-left: auto; }
+.g-sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.g-sheet-actions .btn { font-size: var(--fs-small); }
+
+/* =========================================================================================
+ * the views
+ * ========================================================================================= */
+.g-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 64px) var(--gutter) 96px;
+}
+.g-view { display: grid; gap: 20px; animation: g-view-in 420ms var(--ease); }
+@keyframes g-view-in { from { opacity: 0; translate: 0 10px; } }
+
+.g-view-head { max-width: 64ch; margin-bottom: 10px; }
+.g-eyebrow {
+  margin: 0 0 12px;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.g-view-head h1 { font-size: var(--fs-h2); letter-spacing: var(--ls-h2); line-height: 1.04; }
+.g-lede { margin: 16px 0 0; font-size: var(--fs-lede); color: var(--cream-dim); }
+
+.g-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+.g-card {
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: 20px;
+  border: 1px solid var(--edge-soft);
+  background: linear-gradient(180deg, var(--night-2), color-mix(in srgb, var(--night-2) 55%, var(--night)));
+}
+.g-card h2 { font-size: var(--fs-h4); letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 14px; }
+/* Page rules stop at a pop-over: a menu opened inside a card keeps its own look. :where() adds
+   no weight, so everything that overrides these still does. */
+.g-card p:where(:not(.g-pop *)) { margin: 0 0 12px; font-size: var(--fs-ui); color: var(--cream-dim); }
+.g-card .g-muted,
+.g-muted { color: var(--cream-dim); }
+.g-card .btn { font-size: var(--fs-small); padding: 0.75em 1.15em; }
+
+/* --- Tables: the checklist --------------------------------------------------------------- */
+.g-steps { list-style: none; margin: 0; padding: 0; }
+.g-steps > li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--edge-soft);
+}
+.g-steps > li:first-child { border-top: 0; padding-top: 2px; }
+.g-steps > li:last-child { padding-bottom: 0; }
+.g-steps h3 { font-family: var(--display); font-size: var(--fs-ui); font-weight: 600; letter-spacing: 0; margin: 5px 0 4px; }
+.g-steps p:where(:not(.g-pop *)) { margin-bottom: 10px; }
+/* A step that's done keeps its title and what it found (your handle, wallet, balance), not the why. */
+.g-steps > li.done .g-step-why { display: none; }
+
+/* Side by side on a wide page: each step its own tile, so a row of them ends on one line. */
+.g-steps.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+/* four steps go four across or two by two, never three and an orphan */
+.g-steps.tiles:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1100px) {
+  .g-steps.tiles:has(> li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.g-steps.tiles > li,
+.g-steps.tiles > li:first-child,
+.g-steps.tiles > li:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 18px 18px 8px;
+  border: 1px solid var(--edge-soft);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--night-3) 70%, transparent);
+}
+.g-steps.tiles > li.done { border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+.g-steps.tiles h3 { margin-top: 0; }
+/* Phones: one list again, no tiles; a tile's padding is height a phone can't spare. */
+@media (max-width: 640px) {
+  .g-steps.tiles { display: block; }
+  .g-steps.tiles > li,
+  .g-steps.tiles > li:first-child,
+  .g-steps.tiles > li:last-child {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 0;
+    border: 0;
+    border-top: 1px solid var(--edge-soft);
+    border-radius: 0;
+    background: none;
+  }
+  .g-steps.tiles > li:first-child { border-top: 0; padding-top: 2px; }
+  .g-steps.tiles > li:last-child { padding-bottom: 0; }
+  .g-steps.tiles h3 { margin-top: 5px; }
+}
+
+/* Two cards in a row that end on the same line; the link at the foot sits on the bottom edge. */
+.g-grid.l-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.l-duo > .g-card { display: flex; flex-direction: column; }
+.g-card .g-foot { margin-top: auto; align-self: flex-start; }
+/* the taller card of a pair still keeps air above its link (flex margins add, never collapse) */
+.l-duo > .g-card > :nth-last-child(2) { margin-bottom: 20px; }
+@media (max-width: 960px) {
+  .g-grid.l-duo { grid-template-columns: minmax(0, 1fr); }
+}
+.g-tick {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+  transition: background 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease);
+}
+.g-tick.done { background: var(--amber); border-color: var(--amber); color: var(--night); }
+.g-tick svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.g-card .g-have { color: var(--cream); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.g-have-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.g-have-row .g-have { margin: 0; }
+.g-card .g-warn { color: var(--cream); padding-left: 10px; border-left: 2px solid var(--amber); }
+
+/* --- Tables: the chain card -------------------------------------------------------------- */
+.g-card .g-count { display: flex; align-items: baseline; gap: 12px; color: var(--cream); margin-bottom: 18px; }
+.g-count .num { font-size: var(--fs-h3); line-height: 1; color: var(--amber); }
+.g-link {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: var(--fs-small);
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--amber) 50%, transparent);
+  text-underline-offset: 4px;
+}
+.g-link:hover { text-decoration-color: var(--amber); }
+.g-link .num { font-size: var(--fs-micro); color: var(--cream-dim); }
+
+/* --- How it pays ------------------------------------------------------------------------- */
+.g-bar-split { display: flex; gap: 3px; height: 14px; margin: 6px 0 24px; border-radius: 999px; overflow: hidden; }
+.g-bar-split span { min-width: 6px; }
+.g-bar-split .vill,
+.g-legend .vill { background: var(--amber); }
+.g-bar-split .wolf,
+.g-legend .wolf { background: var(--wolf); }
+.g-bar-split .house,
+.g-legend .house { background: var(--cream-dim); }
+
+.g-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.g-legend dt { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-ui); }
+.g-legend dt i { width: 10px; height: 10px; border-radius: 3px; }
+.g-legend dd { margin: 6px 0 0; font-size: var(--fs-small); }
+
+.g-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: var(--fs-small); }
+.g-table th {
+  padding: 0 14px 10px 0;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.g-table td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--edge-soft); vertical-align: top; }
+.g-table .r { text-align: right; padding-right: 0; }
+.g-table th.r { padding-right: 0; }
+.g-ends tr.first td { border-top: 1px solid var(--edge); }
+.g-ends tbody tr:first-child td { border-top: 0; }
+.g-end-name strong { display: block; font-weight: 600; }
+.g-end-name span { display: block; max-width: 32ch; margin-top: 4px; font-size: var(--fs-micro); line-height: 1.5; }
+.g-ends .up { color: var(--amber); }
+.g-ends .down { color: var(--cream-dim); }
+
+.g-rules { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: var(--fs-ui); color: var(--cream-dim); }
+.g-rules li::marker { color: var(--amber); }
+
+.g-empty { max-width: 680px; }
+
+/* =========================================================================================
+ * the Howl wallet: Play now, its dialog, and gas
+ * ========================================================================================= */
+.g-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.g-pick .btn-play img { width: 18px; height: 18px; border-radius: 5px; flex: none; box-shadow: 0 0 0 1px rgba(12, 13, 16, 0.25); }
+.game p.g-fine { margin: 12px 0 0; font-size: var(--fs-small); line-height: 1.5; color: var(--cream-dim); }
+.g-steps .g-have + p.g-fine { margin: -4px 0 10px; }
+
+/* A link-looking button for the small actions that live inside a sentence. */
+.g-textbtn {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color 200ms var(--ease);
+}
+.g-textbtn:hover { text-decoration-color: var(--amber); }
+.g-textbtn.g-quiet { color: var(--cream-dim); text-decoration-color: var(--edge); }
+.g-textbtn.g-quiet:hover { color: var(--cream); text-decoration-color: var(--cream-dim); }
+
+.g-gas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: var(--fs-small); color: var(--cream); }
+.g-gas-step,
+.g-gas-msg { color: var(--cream-dim); }
+.g-gas-step { animation: g-breathe 1.6s ease-in-out infinite; }
+.g-gas-err { padding-left: 10px; border-left: 2px solid var(--amber); }
+.g-menu > .g-gas { padding: 4px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--edge-soft); }
+.g-sheet-in .g-gas { margin-top: 12px; }
+.g-sheet-in p.g-fine { margin-top: 10px; }
+
+.g-dialog {
+  width: min(500px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: var(--night-2);
+  color: var(--cream);
+  font-family: var(--body);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+}
+.g-dialog[open] { animation: g-dialog-in 260ms var(--ease); }
+@keyframes g-dialog-in { from { opacity: 0; translate: 0 12px; scale: 0.98; } }
+.g-dialog::backdrop { background: rgba(6, 7, 9, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html:has(.g-dialog[open]) { overflow: hidden; }
+
+.g-dialog-in { display: grid; gap: 16px; padding: 24px 26px 26px; }
+.g-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.g-dialog-head h2 { margin: 0; font-family: var(--display); font-size: var(--fs-h4); letter-spacing: -0.01em; line-height: 1.2; }
+.g-dialog-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--cream-dim);
+  cursor: pointer;
+  transition: color 200ms var(--ease), background 200ms var(--ease);
+}
+.g-dialog-x:hover { color: var(--cream); background: var(--night-3); }
+.g-dialog-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.g-dialog p { margin: 0; font-size: var(--fs-ui); line-height: 1.55; color: var(--cream-dim); }
+.g-dialog p.g-fine { margin: 0; }
+.g-dialog em { font-style: normal; color: var(--cream); }
+.g-dialog .g-dialog-addr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-soft);
+  background: var(--night);
+  color: var(--cream);
+  font-size: var(--fs-small);
+  word-break: break-all;
+}
+.g-dialog .g-dialog-warn,
+.g-dialog .g-dialog-err { color: var(--cream); padding-left: 12px; border-left: 2px solid var(--amber); }
+.g-dialog .g-dialog-err { font-size: var(--fs-small); }
+.g-dialog .btn { font-size: var(--fs-small); padding: 0.75em 1.15em; }
+.g-dialog .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.g-dialog-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.g-key {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--amber) 40%, transparent);
+  background: var(--night);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+}
+.g-key code { font-family: inherit; color: var(--amber); word-break: break-all; user-select: all; }
+.g-key-mask { color: var(--cream-dim); letter-spacing: 0.06em; }
+
+.g-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge-soft);
+  font-size: var(--fs-small);
+}
+.g-dialog-confirm { display: grid; gap: 12px; width: 100%; }
+
+.g-dialog-form { display: grid; gap: 14px; }
+.g-field { display: grid; gap: 8px; }
+.g-field > span { font-size: var(--fs-micro); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--cream-dim); }
+.g-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--night);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+}
+.g-field input::placeholder { color: color-mix(in srgb, var(--cream-dim) 60%, transparent); }
+.g-field input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.g-field input[aria-invalid="true"] { border-color: var(--amber); }
+
+/* =========================================================================================
+ * smaller screens
+ * ========================================================================================= */
+/* Below this the tabs and the account no longer fit on one line: the tabs get a row of their own. */
+@media (max-width: 1320px) {
+  .g-tabs-inline { display: none; }
+  .g-tabs-row { display: flex; padding: 0 var(--gutter) 10px; margin-top: -4px; overflow-x: auto; scrollbar-width: none; }
+}
+
+@media (max-width: 1080px) {
+  .g-bar .g-net-test { display: none; }
+}
+
+@media (max-width: 960px) {
+  .g-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phones and small tablets: the balance stays in the bar, everything else moves into the sheet. */
+@media (max-width: 860px) {
+  .game { --hdr: 56px; }
+  .g-wide,
+  .g-end > .g-net { display: none; }
+  .game .g-burger { display: inline-grid; }
+  .g-bar { gap: 12px; }
+}
+
+@media (max-width: 720px) {
+  .g-legend { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .g-ends thead { display: none; }
+  .g-ends, .g-ends tbody, .g-ends tr, .g-ends td { display: block; }
+  .g-ends tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; }
+  .g-ends tr td,
+  .g-ends tr.first td { border: 0; padding: 6px 0; }
+  .g-ends tr.first { border-top: 1px solid var(--edge); padding-top: 12px; margin-top: 8px; }
+  .g-ends tbody tr:first-child { border-top: 0; margin-top: 0; }
+  .g-ends .g-end-name { grid-column: 1 / -1; padding-bottom: 4px; }
+}
+
+/* A narrow phone with a balance in the bar: the owl alone carries the brand, so the money fits. */
+@media (max-width: 440px) {
+  .g-bar:has(.g-bal) .brand span { display: none; }
+  .g-bal { padding-left: 12px; }
+  .g-dialog-in { padding: 20px 18px 22px; }
+}
+
+/* --- Step 3: test cUSDT ------------------------------------------------------------------ */
+.g-coins { display: grid; gap: 10px; }
+.g-coins .g-gas { margin: 0; }
+.g-coins-act { display: grid; justify-items: start; gap: 0; }
+.g-coins-act .g-textbtn { font-size: var(--fs-small); }
+.g-coins-act p.g-fine { margin: 10px 0 0; max-width: 56ch; }
+.g-card p.g-coins-note { margin: 0; font-size: var(--fs-small); }

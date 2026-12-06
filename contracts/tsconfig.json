@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": [
+      "es2022"
+    ],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noImplicitAny": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "target": "es2022",
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "exclude": [
+    "node_modules",
+    "scripts/**/*.mts"
+  ],
+  "files": [
+    "./hardhat.config.ts"
+  ],
+  "include": [
+    "test/**/*",
+    "scripts/**/*.ts",
+    "types/"
+  ],
+  "ts-node": {
+    "moduleTypes": {
+      "../shared/src/**/*": "cjs"
+    }
+  }
+}

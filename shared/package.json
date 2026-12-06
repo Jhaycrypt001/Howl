@@ -1,0 +1,15 @@
+{
+  "name": "@howl/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "One source of truth for Howl: rules, payout maths, clock, ABI and addresses. Used by contracts tests, the server and the browser.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*.ts": "./src/*.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "fixtures": "node scripts/gen-payouts.ts"
+  }
+}

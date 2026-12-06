@@ -1,0 +1,1836 @@
+{
+  "howl": "0xAb87Cb4Be14B51779D8acf9E77a0830e3527925e",
+  "chainId": 11155111,
+  "startedAt": "2026-11-25T13:04:51.736Z",
+  "moonSecs": 90,
+  "encryptWorkers": 3,
+  "table": "2",
+  "dealtAt": 1795612236,
+  "players": [
+    "0xb59690aF379aA2ec271E55eed10F44774156e9b3",
+    "0xC8e33a549f6C267cF692878c22d211F311859D18",
+    "0xE356039C0d3BEBacCFa4cd3AB1F56d48380784b5",
+    "0x02a8a8D7E4192a9C9ac35a128CbDa48b5cFC6525",
+    "0x97CECCEe5648Db89fEe2A3655ba96b9A20a1071a",
+    "0x493e46446d1D0a4731e9F20503b973f0B14b99C8",
+    "0xb9F0959Ada060263A14B5dB40E1273C8a1dfEd40",
+    "0x7e909604A72F19E5960804f0Def5c6Ac72A39A99",
+    "0xA40DD1D787f17203aD4cF5AF84f6219BD8B01472",
+    "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB",
+    "0x544dF4C9403664B23D082879611aa3f955a2dEb3",
+    "0xBa622D12c0a412D04f65b7b2D4e8bF053b3914E1",
+    "0x9E22655E1C9fc614E894229349d75246a5552062",
+    "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f",
+    "0x404d9C534aD0d3229C28660Fe925cbfcC2BA95e6"
+  ],
+  "seats": [
+    {
+      "seat": 0,
+      "player": "0xE356039C0d3BEBacCFa4cd3AB1F56d48380784b5"
+    },
+    {
+      "seat": 1,
+      "player": "0xC8e33a549f6C267cF692878c22d211F311859D18"
+    },
+    {
+      "seat": 2,
+      "player": "0xb59690aF379aA2ec271E55eed10F44774156e9b3"
+    },
+    {
+      "seat": 3,
+      "player": "0x97CECCEe5648Db89fEe2A3655ba96b9A20a1071a"
+    },
+    {
+      "seat": 4,
+      "player": "0x02a8a8D7E4192a9C9ac35a128CbDa48b5cFC6525"
+    },
+    {
+      "seat": 5,
+      "player": "0x493e46446d1D0a4731e9F20503b973f0B14b99C8"
+    },
+    {
+      "seat": 6,
+      "player": "0xA40DD1D787f17203aD4cF5AF84f6219BD8B01472"
+    },
+    {
+      "seat": 7,
+      "player": "0xb9F0959Ada060263A14B5dB40E1273C8a1dfEd40"
+    },
+    {
+      "seat": 8,
+      "player": "0x7e909604A72F19E5960804f0Def5c6Ac72A39A99"
+    },
+    {
+      "seat": 9,
+      "player": "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB"
+    },
+    {
+      "seat": 10,
+      "player": "0xBa622D12c0a412D04f65b7b2D4e8bF053b3914E1"
+    },
+    {
+      "seat": 11,
+      "player": "0x544dF4C9403664B23D082879611aa3f955a2dEb3"
+    },
+    {
+      "seat": 12,
+      "player": "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f"
+    },
+    {
+      "seat": 13,
+      "player": "0x404d9C534aD0d3229C28660Fe925cbfcC2BA95e6"
+    },
+    {
+      "seat": 14,
+      "player": "0x9E22655E1C9fc614E894229349d75246a5552062"
+    }
+  ],
+  "wolves": {
+    "a": 0,
+    "b": 6
+  },
+  "intendedPicks": [
+    [
+      6,
+      1,
+      null
+    ],
+    [
+      0,
+      6,
+      0
+    ],
+    [
+      6,
+      6,
+      0
+    ],
+    [
+      1,
+      0,
+      null
+    ],
+    [
+      null,
+      null,
+      6
+    ],
+    [
+      99,
+      7,
+      8
+    ],
+    [
+      null,
+      null,
+      2
+    ],
+    [
+      0,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      9,
+      0,
+      6
+    ],
+    [
+      6,
+      null,
+      0
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      6,
+      null
+    ]
+  ],
+  "sealedPicks": [
+    [
+      6,
+      1,
+      null
+    ],
+    [
+      0,
+      6,
+      0
+    ],
+    [
+      6,
+      6,
+      0
+    ],
+    [
+      1,
+      0,
+      null
+    ],
+    [
+      null,
+      null,
+      6
+    ],
+    [
+      99,
+      7,
+      8
+    ],
+    [
+      null,
+      null,
+      2
+    ],
+    [
+      0,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      9,
+      0,
+      6
+    ],
+    [
+      6,
+      null,
+      0
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      6,
+      null
+    ]
+  ],
+  "missedSeals": [],
+  "revealed": [
+    0,
+    6,
+    7,
+    6,
+    0,
+    5,
+    4,
+    2,
+    1,
+    0,
+    0,
+    3,
+    3,
+    4,
+    0,
+    3,
+    2
+  ],
+  "payouts": [
+    "15.576923",
+    "18.75",
+    "15",
+    "7.5",
+    "3.75",
+    "0",
+    "18.173076",
+    "11.25",
+    "0",
+    "11.25",
+    "15",
+    "0",
+    "11.25",
+    "0",
+    "7.5"
+  ],
+  "house": "15.000001",
+  "encryptMs": [
+    {
+      "what": "stake",
+      "ms": 25039
+    },
+    {
+      "what": "stake",
+      "ms": 25072
+    },
+    {
+      "what": "stake",
+      "ms": 25274
+    },
+    {
+      "what": "stake",
+      "ms": 25129
+    },
+    {
+      "what": "stake",
+      "ms": 24891
+    },
+    {
+      "what": "stake",
+      "ms": 25107
+    },
+    {
+      "what": "stake",
+      "ms": 25257
+    },
+    {
+      "what": "stake",
+      "ms": 25291
+    },
+    {
+      "what": "stake",
+      "ms": 25409
+    },
+    {
+      "what": "stake",
+      "ms": 31151
+    },
+    {
+      "what": "stake",
+      "ms": 31200
+    },
+    {
+      "what": "stake",
+      "ms": 31856
+    },
+    {
+      "what": "stake",
+      "ms": 23246
+    },
+    {
+      "what": "stake",
+      "ms": 23451
+    },
+    {
+      "what": "stake",
+      "ms": 23183
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 20880
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 21057
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 21123
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 20309
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 20082
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 20546
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 22206
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 22305
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 22409
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 20635
+    },
+    {
+      "what": "seal moon 1",
+      "ms": 20723
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 20773
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 19816
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 20071
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 20063
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 21764
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 22060
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 22066
+    },
+    {
+      "what": "seal moon 2",
+      "ms": 28788
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 29600
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 29114
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 27261
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 29673
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 29655
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 23647
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 30628
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 30584
+    },
+    {
+      "what": "seal moon 3",
+      "ms": 18193
+    }
+  ],
+  "gas": {
+    "setup: ETH": {
+      "txs": 14,
+      "gas": 294000,
+      "each": 21000
+    },
+    "setup: mint": {
+      "txs": 1,
+      "gas": 140992,
+      "each": 140992
+    },
+    "setup: approve": {
+      "txs": 1,
+      "gas": 128632,
+      "each": 128632
+    },
+    "setup: wrap": {
+      "txs": 15,
+      "gas": 12611868,
+      "each": 840791
+    },
+    "createTable": {
+      "txs": 1,
+      "gas": 364276,
+      "each": 364276
+    },
+    "stake": {
+      "txs": 15,
+      "gas": 41687009,
+      "each": 2779134
+    },
+    "confirmSeat": {
+      "txs": 14,
+      "gas": 5512554,
+      "each": 393754
+    },
+    "confirmSeat (deals)": {
+      "txs": 1,
+      "gas": 7518212,
+      "each": 7518212
+    },
+    "seal": {
+      "txs": 28,
+      "gas": 48078085,
+      "each": 1717074
+    },
+    "beginReveal": {
+      "txs": 1,
+      "gas": 5537220,
+      "each": 5537220
+    },
+    "settle": {
+      "txs": 1,
+      "gas": 636946,
+      "each": 636946
+    },
+    "pay": {
+      "txs": 3,
+      "gas": 10801934,
+      "each": 3600645
+    }
+  },
+  "checks": [
+    {
+      "ok": true,
+      "what": "the RPC is Sepolia"
+    },
+    {
+      "ok": true,
+      "what": "Howl has code at the address in shared/src/addresses.ts"
+    },
+    {
+      "ok": true,
+      "what": "Howl stakes in cUSDT"
+    },
+    {
+      "ok": true,
+      "what": "Howl's reads run HowlViews from shared/src/addresses.ts"
+    },
+    {
+      "ok": true,
+      "what": "rules() answers through the fallback with shared/src/abi.ts: 15 seats, 10 cUSDT"
+    },
+    {
+      "ok": true,
+      "what": "every player holds at least 10 cUSDT (each decrypted by its own player)"
+    },
+    {
+      "ok": true,
+      "what": "seat 1: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 2: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 0: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 3: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 4: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 5: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 8: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 6: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 7: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 10: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 9: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 11: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 12: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 13: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "seat 14: the stake was exactly 10 cUSDT (public check bit)"
+    },
+    {
+      "ok": true,
+      "what": "the table is full, confirmed and dealt (phase Night)"
+    },
+    {
+      "ok": true,
+      "what": "exactly two wolves"
+    },
+    {
+      "ok": true,
+      "what": "each wolf's card names the other wolf"
+    },
+    {
+      "ok": true,
+      "what": "the ACL lets every player decrypt their own card"
+    },
+    {
+      "ok": true,
+      "what": "the ACL lets no player, and not the keeper, decrypt anyone else's card"
+    },
+    {
+      "ok": true,
+      "what": "seat 0 asking the KMS for seat 1's card is refused"
+    },
+    {
+      "ok": true,
+      "what": "a seal during the grace minute is refused (MoonNotRisen)"
+    },
+    {
+      "ok": true,
+      "what": "a seal during the grace minute is refused (MoonNotRisen)"
+    },
+    {
+      "ok": true,
+      "what": "sealing twice in one moon is refused (AlreadySealedThisMoon)"
+    },
+    {
+      "ok": true,
+      "what": "seat 2 can read back its own sealed accusation (6)"
+    },
+    {
+      "ok": true,
+      "what": "nobody else can read that accusation, and nobody can read a score before the reveal"
+    },
+    {
+      "ok": true,
+      "what": "beginReveal during Moon 3 is refused (NightNotOver)"
+    },
+    {
+      "ok": true,
+      "what": "every planned accusation was sealed in its moon (28/28)"
+    },
+    {
+      "ok": true,
+      "what": "the revealed accusations are exactly what the players sealed"
+    },
+    {
+      "ok": true,
+      "what": "the revealed wolves are the seats whose cards said wolf"
+    },
+    {
+      "ok": true,
+      "what": "the encrypted scoring matches score.ts: wolves 0,6, found 7/6, points 0,5,4,2,1,0,0,3,0,3,4,0,3,0,2"
+    },
+    {
+      "ok": true,
+      "what": "settle() credits the house exactly 15.000001 cUSDT"
+    },
+    {
+      "ok": true,
+      "what": "the table is settled"
+    },
+    {
+      "ok": true,
+      "what": "what each seat is owed on-chain is exactly payout.ts: 15.576923 18.75 15 7.5 3.75 0 18.173076 11.25 0 11.25 15 0 11.25 0 7.5"
+    },
+    {
+      "ok": true,
+      "what": "the house keeps exactly 15.000001 and nothing is lost (sum = 150)"
+    },
+    {
+      "ok": true,
+      "what": "one Paid event per seat owed anything (11), each for exactly what payout.ts says"
+    },
+    {
+      "ok": true,
+      "what": "every paid player's cUSDT went up by exactly what they were owed, each decrypted by its own player"
+    },
+    {
+      "ok": true,
+      "what": "every seat is marked paid"
+    },
+    {
+      "ok": true,
+      "what": "paying the seats never touches the house's cut"
+    }
+  ],
+  "txs": [
+    {
+      "step": "ETH 0.000138495388778698 to 0x493e…99C8",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x6cdef267c14cd3523b0187a01307bc85ac72b0df639731cd06037e253713393f",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.1
+    },
+    {
+      "step": "ETH 0.000139765691929695 to 0x404d…95e6",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x3efc5f0423d14177cadcbc754f9034701b27b34be49093fa8340c621eec46d77",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000139534291860275 to 0x9E22…2062",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x51f50bc6acad1ebb460cf9982f2bf9b3ac8ad59f9d4b13216729d1f9e122fe87",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.2
+    },
+    {
+      "step": "ETH 0.000138955988907666 to 0xb9F0…Ed40",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x0f03dd376886c25009fd3a972c6a52a7cab4b7965145416367d230bd52aad2f5",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.2
+    },
+    {
+      "step": "ETH 0.000139187791756325 to 0x4f82…45eB",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x4ae7463f0e97c1fbf19550d8a3bb6eb3901024019046d8e58b0af8d7f29a77a3",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000139648991894685 to 0x85a0…473f",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x3afb27c8c06fac969b7c6e20c62c59d5199443cc4e2ed26ac095c54ea611719f",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000143469940171572 to 0xb596…e9b3",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x105482a68aa8e8135afaa79cbeae2f3f61693b7319e9a02eeec355b91c30ae32",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.6
+    },
+    {
+      "step": "ETH 0.000138262988713626 to 0xE356…84b5",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x0a3086da90c959c5c4bd664555d6292b8a9843a98f7c9b9563348a62a17bac6c",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.4
+    },
+    {
+      "step": "ETH 0.000138841888875718 to 0x7e90…9A99",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x177b0e401268e3dbf5722803fe156d285a7cc59942ef4f4e5284605ea3e95dd7",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000139303091790915 to 0x544d…dEb3",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xd4cf51b1bd2a42fa9733ec8cad2f4d19c054f71d15876c6c2f01fbe37b6317f0",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000138610688810982 to 0x02a8…6525",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x6c32363672b9f60328941f4f0955b4c94dd4b67daa384d69878d8ab01c178b74",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000139419191825745 to 0xBa62…14E1",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x22ec2702f7a003a557ce6440cdf3a33be761dfb18a9717122104e8e937870152",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.4
+    },
+    {
+      "step": "ETH 0.000138724988842986 to 0x97CE…071a",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xfd2217ec30c9e4f214a3a74fba2500d1c727f0ea13311eaacc76e9cacac50228",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "ETH 0.000138379088746134 to 0xC8e3…9D18",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x9340e1c47b10472ae0509d10a015259daea5bf570d6ebf10485493a8a777526f",
+      "block": 12209719,
+      "gasUsed": 21000,
+      "feeWei": "1050000315000",
+      "status": "success",
+      "secs": 6.3
+    },
+    {
+      "step": "mint 150 test USDT",
+      "kind": "setup: mint",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x528194d64a10769f62cf7259fc0ca51177d7aa2f43d7adae547f77b4e9892d79",
+      "block": 12209721,
+      "gasUsed": 140992,
+      "feeWei": "7049602255872",
+      "status": "success",
+      "secs": 8.7
+    },
+    {
+      "step": "approve cUSDT to wrap it",
+      "kind": "setup: approve",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xd6cc1a50d2c5805c429fdf477ad428dc3b778c29da08e767115f281f02000fe0",
+      "block": 12209722,
+      "gasUsed": 128632,
+      "feeWei": "6431602058112",
+      "status": "success",
+      "secs": 10.8
+    },
+    {
+      "step": "wrap 10 cUSDT for 0xBa62…14E1",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xb6de3494e71489b3a1f886325257ef057f2a7120f1b33575b987bb8cc5667bb7",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.6
+    },
+    {
+      "step": "wrap 10 cUSDT for 0xC8e3…9D18",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x788ea8621a07219aaf7f85cb990400ad83fa5998bdc0241cc5c38cc02a2491a9",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.9
+    },
+    {
+      "step": "wrap 10 cUSDT for 0xA40D…1472",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x8f5182548171e3ddd7aed62736a7074335cce6b32175b5b0ed54b2b06e647f12",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.6
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x404d…95e6",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x289d497cae263051e8f38d11e251ebb9eaf7eca7d7624c0c21b3468c1c0aa3df",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.5
+    },
+    {
+      "step": "wrap 10 cUSDT for 0xb596…e9b3",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x3d4c279fea93ae282b630142c937df55687c266538b6fec076d5a8509a7ee419",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 13
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x4f82…45eB",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x3157dbd1772fb34848d715a66fd71f13f73520ab54374387e4be4164138b6345",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 9.3
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x85a0…473f",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x1a6884d6db74acf559934cb834d1ea0a01c2d6658be16159661c5a68c793dfc3",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 9.3
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x97CE…071a",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x0c3465c01b0baa4e879ac5bfe2120ab1da78b980b6ded9ec31ea428eb1222b10",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.6
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x544d…dEb3",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xc077924ab24fa5c3cd43b49af12a6cfc0a103be7942425368346fc2570fa0d22",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 9.4
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x9E22…2062",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x77328681736620169c823f96aa57fd9e20a59af434d0f2f2be4a79f696775ff9",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.8
+    },
+    {
+      "step": "wrap 10 cUSDT for 0xb9F0…Ed40",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x242fda5c7f3506fc41f4901b3b78e21bcfe4d26e0dce5975bf839dd2ba4b8a8a",
+      "block": 12209723,
+      "gasUsed": 819108,
+      "feeWei": "40955413105728",
+      "status": "success",
+      "secs": 8.6
+    },
+    {
+      "step": "wrap 10 cUSDT for 0xE356…84b5",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x63bf41d4bcb9ae530ae2714febb2db15320b62f3d1f8140ff08218c572168c71",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.8
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x02a8…6525",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x2587a9c8a5051674e7af3b3db31213ffad9f6c0aab9b5d79dfbdcaf899d827af",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 9.5
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x7e90…9A99",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xdde660bb931717236957a23e6d1556e6365794238d93237d19a44365b1acdd9b",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.8
+    },
+    {
+      "step": "wrap 10 cUSDT for 0x493e…99C8",
+      "kind": "setup: wrap",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x501ffb2d19094ded255c7a668968829adb46f31d4109bf89792de96aa18ab0e2",
+      "block": 12209723,
+      "gasUsed": 842340,
+      "feeWei": "42117013477440",
+      "status": "success",
+      "secs": 12.8
+    },
+    {
+      "step": "createTable (90s moons, open, no bots)",
+      "kind": "createTable",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "hash": "0x094b40017578b80458595819c7a1ffe73fbed2f931f0b9548a8ad973cc6d5722",
+      "block": 12209726,
+      "gasUsed": 364276,
+      "feeWei": "18213805828416",
+      "status": "success",
+      "secs": 27.2
+    },
+    {
+      "step": "0xb596…e9b3 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0xb59690aF379aA2ec271E55eed10F44774156e9b3",
+      "seat": 2,
+      "hash": "0x0ed4a4c621692b911d874f353801f5082153af1ee862b05943eaa4c55f6adf16",
+      "block": 12209729,
+      "gasUsed": 2767581,
+      "feeWei": "138379097048877",
+      "status": "success",
+      "secs": 9.4
+    },
+    {
+      "step": "0xC8e3…9D18 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0xC8e33a549f6C267cF692878c22d211F311859D18",
+      "seat": 1,
+      "hash": "0xf60d9ec6faf56637496f55f9eb10842bee71fafc4d8b249b4127dbe0832a2b92",
+      "block": 12209729,
+      "gasUsed": 2765271,
+      "feeWei": "138263597009607",
+      "status": "success",
+      "secs": 8.9
+    },
+    {
+      "step": "0xE356…84b5 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0xE356039C0d3BEBacCFa4cd3AB1F56d48380784b5",
+      "seat": 0,
+      "hash": "0x427aaeab412be60372d5e3bbfeb66034b2a8974a90ba84ad13a97b758e4a9a7d",
+      "block": 12209729,
+      "gasUsed": 2762977,
+      "feeWei": "138148896970609",
+      "status": "success",
+      "secs": 9.3
+    },
+    {
+      "step": "confirmSeat 1",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 1,
+      "hash": "0x9e24beccc4b10a3599086d12aadd6c9b7313364032e423efe7a821336830aef9",
+      "block": 12209730,
+      "gasUsed": 393729,
+      "feeWei": "19686456693393",
+      "status": "success",
+      "secs": 4
+    },
+    {
+      "step": "confirmSeat 2",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 2,
+      "hash": "0xc21b068a0dd4c52e235da255e67b9272473ca2b1acc58f72e1ad6d3e99bba2a9",
+      "block": 12209731,
+      "gasUsed": 393717,
+      "feeWei": "19685856693189",
+      "status": "success",
+      "secs": 11.4
+    },
+    {
+      "step": "0x02a8…6525 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0x02a8a8D7E4192a9C9ac35a128CbDa48b5cFC6525",
+      "seat": 4,
+      "hash": "0xb06b7466dce4497738981b369751ac17a26af7d875c0294c7b66b4aa7da209ed",
+      "block": 12209731,
+      "gasUsed": 2772177,
+      "feeWei": "138608897127009",
+      "status": "success",
+      "secs": 9.5
+    },
+    {
+      "step": "0x493e…99C8 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0x493e46446d1D0a4731e9F20503b973f0B14b99C8",
+      "seat": 5,
+      "hash": "0x61a4c9da793748ff90cc67492c45f73b6976c5cd3d92ef933c75c22a145166ac",
+      "block": 12209731,
+      "gasUsed": 2774523,
+      "feeWei": "138726197166891",
+      "status": "success",
+      "secs": 9.8
+    },
+    {
+      "step": "0x97CE…071a stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0x97CECCEe5648Db89fEe2A3655ba96b9A20a1071a",
+      "seat": 3,
+      "hash": "0xd0c0225183c35b70eb13b162f38214b2c6e2a99361aa65ede9dd30b9911fd2d8",
+      "block": 12209731,
+      "gasUsed": 2769895,
+      "feeWei": "138494797088215",
+      "status": "success",
+      "secs": 9.4
+    },
+    {
+      "step": "confirmSeat 0",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 0,
+      "hash": "0x690b8c24ece4a600602fd690356ea7b03937dce5f47cf7c18bfef010d3f4309c",
+      "block": 12209732,
+      "gasUsed": 393765,
+      "feeWei": "19688256694005",
+      "status": "success",
+      "secs": 13.8
+    },
+    {
+      "step": "confirmSeat 3",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 3,
+      "hash": "0x17ea37b0a88f0caaae61a34712a3bc8bf0b8a8f75037b31f7f3f6fea04249b91",
+      "block": 12209733,
+      "gasUsed": 393765,
+      "feeWei": "19688256694005",
+      "status": "success",
+      "secs": 22.9
+    },
+    {
+      "step": "0xA40D…1472 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0xA40DD1D787f17203aD4cF5AF84f6219BD8B01472",
+      "seat": 6,
+      "hash": "0xa4e3f62ceb1031b27587b3f680b0879b731d6a072a68a041e1ec2c0221d78728",
+      "block": 12209733,
+      "gasUsed": 2776837,
+      "feeWei": "138841897206229",
+      "status": "success",
+      "secs": 21.3
+    },
+    {
+      "step": "0x7e90…9A99 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0x7e909604A72F19E5960804f0Def5c6Ac72A39A99",
+      "seat": 8,
+      "hash": "0xf835f3bbd95681508047ea9fe1824913938be4f5ac86c157f81b3c92615f2c0e",
+      "block": 12209733,
+      "gasUsed": 2781441,
+      "feeWei": "139072097284497",
+      "status": "success",
+      "secs": 22
+    },
+    {
+      "step": "0xb9F0…Ed40 stakes 10 cUSDT (encrypted, 25s to encrypt)",
+      "kind": "stake",
+      "from": "0xb9F0959Ada060263A14B5dB40E1273C8a1dfEd40",
+      "seat": 7,
+      "hash": "0x78c20ec5de824a6d9e8d8130883cdfad955e42d267d1e188a89764a1fe703e45",
+      "block": 12209733,
+      "gasUsed": 2779131,
+      "feeWei": "138956597245227",
+      "status": "success",
+      "secs": 21.6
+    },
+    {
+      "step": "confirmSeat 4",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 4,
+      "hash": "0x42761ae613fe749fcfbe484784044c93ceee4ae97c6c01afd79bf34307358844",
+      "block": 12209734,
+      "gasUsed": 393777,
+      "feeWei": "19688856694209",
+      "status": "success",
+      "secs": 10.8
+    },
+    {
+      "step": "0x544d…dEb3 stakes 10 cUSDT (encrypted, 31s to encrypt)",
+      "kind": "stake",
+      "from": "0x544dF4C9403664B23D082879611aa3f955a2dEb3",
+      "seat": 11,
+      "hash": "0xc2cae4a04342e1a3f9622bbe1eb9407e6d1c67002955e01f67c3465450bb24b8",
+      "block": 12209735,
+      "gasUsed": 2788371,
+      "feeWei": "139418594613936",
+      "status": "success",
+      "secs": 13.9
+    },
+    {
+      "step": "confirmSeat 5",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 5,
+      "hash": "0x8028fc5632b2d131354121a2575a73f6476cbfe6662e31d3c068fcca4b411dc8",
+      "block": 12209735,
+      "gasUsed": 393753,
+      "feeWei": "19687656300048",
+      "status": "success",
+      "secs": 11.8
+    },
+    {
+      "step": "0xBa62…14E1 stakes 10 cUSDT (encrypted, 32s to encrypt)",
+      "kind": "stake",
+      "from": "0xBa622D12c0a412D04f65b7b2D4e8bF053b3914E1",
+      "seat": 10,
+      "hash": "0x10658e9d249398e0d00414511e52c3eaa677f36f8d93aa2d3135fd1bab13d39d",
+      "block": 12209735,
+      "gasUsed": 2786061,
+      "feeWei": "139303094576976",
+      "status": "success",
+      "secs": 13.3
+    },
+    {
+      "step": "0x4f82…45eB stakes 10 cUSDT (encrypted, 31s to encrypt)",
+      "kind": "stake",
+      "from": "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB",
+      "seat": 9,
+      "hash": "0x6e385055bdfaac635831743208b63a4e30e80c26b68d2c5f78ebbde0efb02385",
+      "block": 12209735,
+      "gasUsed": 2783743,
+      "feeWei": "139187194539888",
+      "status": "success",
+      "secs": 13.9
+    },
+    {
+      "step": "confirmSeat 8",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 8,
+      "hash": "0x5983d419734ce208290a2256bf533999c7173d939ec86f13e866e420f6a27c67",
+      "block": 12209736,
+      "gasUsed": 393753,
+      "feeWei": "19687656300048",
+      "status": "success",
+      "secs": 10.3
+    },
+    {
+      "step": "0x85a0…473f stakes 10 cUSDT (encrypted, 23s to encrypt)",
+      "kind": "stake",
+      "from": "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f",
+      "seat": 12,
+      "hash": "0x678f1a09a225482be13e57500f32369be9a595f49b0ae332eef2be7b5ca7c89a",
+      "block": 12209737,
+      "gasUsed": 2790697,
+      "feeWei": "139534894651152",
+      "status": "success",
+      "secs": 17.6
+    },
+    {
+      "step": "confirmSeat 6",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 6,
+      "hash": "0xf865f0c2e3d33b2aae3fb53e63bf398ab12ba1591238ab1601bdfbdd21083204",
+      "block": 12209737,
+      "gasUsed": 393753,
+      "feeWei": "19687656300048",
+      "status": "success",
+      "secs": 15.7
+    },
+    {
+      "step": "0x9E22…2062 stakes 10 cUSDT (encrypted, 23s to encrypt)",
+      "kind": "stake",
+      "from": "0x9E22655E1C9fc614E894229349d75246a5552062",
+      "seat": 14,
+      "hash": "0x7b7fd133cd283895336d0e6ef45c69549c1bb43e60805d627ea1e6a2da45b0ba",
+      "block": 12209737,
+      "gasUsed": 2795301,
+      "feeWei": "139765094724816",
+      "status": "success",
+      "secs": 17.3
+    },
+    {
+      "step": "0x404d…95e6 stakes 10 cUSDT (encrypted, 23s to encrypt)",
+      "kind": "stake",
+      "from": "0x404d9C534aD0d3229C28660Fe925cbfcC2BA95e6",
+      "seat": 13,
+      "hash": "0x534d28783c719bd346ae1b455c69f812a00643365fb1e07c1645a2af879246a1",
+      "block": 12209737,
+      "gasUsed": 2793003,
+      "feeWei": "139650194688048",
+      "status": "success",
+      "secs": 17.4
+    },
+    {
+      "step": "confirmSeat 7",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 7,
+      "hash": "0x60651fae39ed787d5cb7b043ee3394f0eacd45e7ae32ce5819421cb24b73d973",
+      "block": 12209738,
+      "gasUsed": 393753,
+      "feeWei": "19687656300048",
+      "status": "success",
+      "secs": 8.4
+    },
+    {
+      "step": "confirmSeat 10",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 10,
+      "hash": "0x50f6e622859bd67074c80e6b3793ea4f21512bdaa8b49bd8ecc3a06d712f01ce",
+      "block": 12209739,
+      "gasUsed": 393777,
+      "feeWei": "19688856300432",
+      "status": "success",
+      "secs": 10.2
+    },
+    {
+      "step": "confirmSeat 9",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 9,
+      "hash": "0xeb48d2df02bc620c969276c71031095be969b99ba7f1684344e1d5ad578a64f1",
+      "block": 12209740,
+      "gasUsed": 393777,
+      "feeWei": "19688856300432",
+      "status": "success",
+      "secs": 10.4
+    },
+    {
+      "step": "confirmSeat 11",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 11,
+      "hash": "0x67f8d749de86ddd9768a0db9405a8f03b76af761effa179878042c5f41fc5270",
+      "block": 12209741,
+      "gasUsed": 393741,
+      "feeWei": "19687056299856",
+      "status": "success",
+      "secs": 10.3
+    },
+    {
+      "step": "confirmSeat 12",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 12,
+      "hash": "0xe5d7ed02a01c4fb8214d2e4aac2c335f315e1205a03807453763301aa9ccc177",
+      "block": 12209742,
+      "gasUsed": 393741,
+      "feeWei": "19687056299856",
+      "status": "success",
+      "secs": 12.6
+    },
+    {
+      "step": "confirmSeat 13",
+      "kind": "confirmSeat",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 13,
+      "hash": "0x8ef86246a16d8c10cd1bda0825cf4b8b2d8b921f66158f256ce1a1d2282223b3",
+      "block": 12209743,
+      "gasUsed": 393753,
+      "feeWei": "19687656300048",
+      "status": "success",
+      "secs": 10.8
+    },
+    {
+      "step": "confirmSeat 14 (deals)",
+      "kind": "confirmSeat (deals)",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "seat": 14,
+      "hash": "0x36d3bde88699ce9941932bc8ae1c769a2bc067cbe876b64235092b28d75310b9",
+      "block": 12209744,
+      "gasUsed": 7518212,
+      "feeWei": "375910720291392",
+      "status": "success",
+      "secs": 10.6
+    },
+    {
+      "step": "seat 2 seals Moon 1 (20s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xb59690aF379aA2ec271E55eed10F44774156e9b3",
+      "seat": 2,
+      "moon": 1,
+      "hash": "0x60f2b1a58cc34ec3654fcef0c60a109a214cf3068ab04618967bfc84b2ec0be2",
+      "block": 12209750,
+      "gasUsed": 1898564,
+      "feeWei": "94928230377024",
+      "status": "success",
+      "secs": 9.1
+    },
+    {
+      "step": "seat 5 seals Moon 1 (20s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x493e46446d1D0a4731e9F20503b973f0B14b99C8",
+      "seat": 5,
+      "moon": 1,
+      "hash": "0x8790ffbb8cd51212d0dd89ebe72f40e03f55d15d0b6a240beccfb66d62b3b083",
+      "block": 12209750,
+      "gasUsed": 1896580,
+      "feeWei": "94829030345280",
+      "status": "success",
+      "secs": 9.1
+    },
+    {
+      "step": "seat 0 seals Moon 1 (21s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xE356039C0d3BEBacCFa4cd3AB1F56d48380784b5",
+      "seat": 0,
+      "moon": 1,
+      "hash": "0x116d81bef655f2e3fc7982569d6e6673d993db3d27f57077e57c53f134ae4267",
+      "block": 12209750,
+      "gasUsed": 1898576,
+      "feeWei": "94928830377216",
+      "status": "success",
+      "secs": 8.3
+    },
+    {
+      "step": "seat 3 seals Moon 1 (21s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x97CECCEe5648Db89fEe2A3655ba96b9A20a1071a",
+      "seat": 3,
+      "moon": 1,
+      "hash": "0xf7ca0270d780c6d68a767137cc071b91eabab80e9f7d467f2436f7f1df57454f",
+      "block": 12209750,
+      "gasUsed": 1898576,
+      "feeWei": "94928830377216",
+      "status": "success",
+      "secs": 8.9
+    },
+    {
+      "step": "seat 1 seals Moon 1 (21s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xC8e33a549f6C267cF692878c22d211F311859D18",
+      "seat": 1,
+      "moon": 1,
+      "hash": "0xd52503b3c7c269369f344c0c40bceaa493145ca64f2bf31ae57d0b9b1497028a",
+      "block": 12209750,
+      "gasUsed": 1898540,
+      "feeWei": "94927030376640",
+      "status": "success",
+      "secs": 7.8
+    },
+    {
+      "step": "seat 7 seals Moon 1 (22s to encrypt, +12s)",
+      "kind": "seal",
+      "from": "0xb9F0959Ada060263A14B5dB40E1273C8a1dfEd40",
+      "seat": 7,
+      "moon": 1,
+      "hash": "0x8491cbb6598a2231bab0924834a05e57a773899327fca0f8dced0b51afbca844",
+      "block": 12209751,
+      "gasUsed": 1898576,
+      "feeWei": "94928830377216",
+      "status": "success",
+      "secs": 14.6
+    },
+    {
+      "step": "seat 10 seals Moon 1 (22s to encrypt, +12s)",
+      "kind": "seal",
+      "from": "0xBa622D12c0a412D04f65b7b2D4e8bF053b3914E1",
+      "seat": 10,
+      "moon": 1,
+      "hash": "0x529be64c355237416445766303b0b0a3c288dd16c46e5c054dc7bd76c6fc00cc",
+      "block": 12209751,
+      "gasUsed": 1898552,
+      "feeWei": "94927630376832",
+      "status": "success",
+      "secs": 14.5
+    },
+    {
+      "step": "seat 9 seals Moon 1 (22s to encrypt, +12s)",
+      "kind": "seal",
+      "from": "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB",
+      "seat": 9,
+      "moon": 1,
+      "hash": "0xf1bbb9c272e6ff529e957d9a110d03286342479e8d31d94ce5c59df0f0b00685",
+      "block": 12209751,
+      "gasUsed": 1898580,
+      "feeWei": "94929030377280",
+      "status": "success",
+      "secs": 15.1
+    },
+    {
+      "step": "seat 12 seals Moon 1 (21s to encrypt, +36s)",
+      "kind": "seal",
+      "from": "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f",
+      "seat": 12,
+      "moon": 1,
+      "hash": "0x984af5d74b28f4bcc7a3e775cf05fe772328638d59a6887693f4cf8457dfa225",
+      "block": 12209753,
+      "gasUsed": 1898552,
+      "feeWei": "94927632275384",
+      "status": "success",
+      "secs": 12.9
+    },
+    {
+      "step": "seat 11 seals Moon 1 (21s to encrypt, +36s)",
+      "kind": "seal",
+      "from": "0x544dF4C9403664B23D082879611aa3f955a2dEb3",
+      "seat": 11,
+      "moon": 1,
+      "hash": "0x4bbeaaf8680ef59832d3ee4ce4d0d49cf0c3638dae5789a9ee078ffd249a8432",
+      "block": 12209753,
+      "gasUsed": 1898556,
+      "feeWei": "94927832275452",
+      "status": "success",
+      "secs": 13.7
+    },
+    {
+      "step": "seat 0 seals Moon 2 (21s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0xE356039C0d3BEBacCFa4cd3AB1F56d48380784b5",
+      "seat": 0,
+      "moon": 2,
+      "hash": "0x7fdb314a910665edefc2e8ece4e79cc40afe605a0a7e8f287ff174578fb97c82",
+      "block": 12209758,
+      "gasUsed": 1559911,
+      "feeWei": "77995576518487",
+      "status": "success",
+      "secs": 13.6
+    },
+    {
+      "step": "seat 5 seals Moon 2 (20s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0x493e46446d1D0a4731e9F20503b973f0B14b99C8",
+      "seat": 5,
+      "moon": 2,
+      "hash": "0xc2fb24f405cb1c37816fd25704137ae9a3ce9ae1b6dd0d911641d31b3dd01bea",
+      "block": 12209758,
+      "gasUsed": 1559923,
+      "feeWei": "77996176518691",
+      "status": "success",
+      "secs": 14.1
+    },
+    {
+      "step": "seat 2 seals Moon 2 (20s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0xb59690aF379aA2ec271E55eed10F44774156e9b3",
+      "seat": 2,
+      "moon": 2,
+      "hash": "0xb0cc776e520905aff5cd73ecbdfe380177200db09c549472f564342391a70173",
+      "block": 12209758,
+      "gasUsed": 1559911,
+      "feeWei": "77995576518487",
+      "status": "success",
+      "secs": 14.1
+    },
+    {
+      "step": "seat 11 seals Moon 2 (22s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0x544dF4C9403664B23D082879611aa3f955a2dEb3",
+      "seat": 11,
+      "moon": 2,
+      "hash": "0xd3c97de2a9cb7e897dd5b9f0a5990a715f6f3cbafc96348edfaf1a89e6d0344f",
+      "block": 12209758,
+      "gasUsed": 1559911,
+      "feeWei": "77995576518487",
+      "status": "success",
+      "secs": 14.1
+    },
+    {
+      "step": "seat 12 seals Moon 2 (22s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f",
+      "seat": 12,
+      "moon": 2,
+      "hash": "0x297940046eaa6cce4746ce89bdd51ae71d520bcd50ea24ca39321c3849bd9f70",
+      "block": 12209758,
+      "gasUsed": 1559927,
+      "feeWei": "77996376518759",
+      "status": "success",
+      "secs": 14.1
+    },
+    {
+      "step": "seat 1 seals Moon 2 (21s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0xC8e33a549f6C267cF692878c22d211F311859D18",
+      "seat": 1,
+      "moon": 2,
+      "hash": "0x0c101912d9ec4a151cdfd7c788caaf6dc35d9050dd7ccc01a563c1e7986b2e3e",
+      "block": 12209758,
+      "gasUsed": 1559923,
+      "feeWei": "77996176518691",
+      "status": "success",
+      "secs": 7.6
+    },
+    {
+      "step": "seat 3 seals Moon 2 (20s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0x97CECCEe5648Db89fEe2A3655ba96b9A20a1071a",
+      "seat": 3,
+      "moon": 2,
+      "hash": "0xde3a15548503003ba786e3fc800c39a3b0db68d6cbae341ecf46fae21fe1fef1",
+      "block": 12209758,
+      "gasUsed": 1559911,
+      "feeWei": "77995576518487",
+      "status": "success",
+      "secs": 11.1
+    },
+    {
+      "step": "seat 9 seals Moon 2 (22s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB",
+      "seat": 9,
+      "moon": 2,
+      "hash": "0xecbe6cbacd365794144f021a6a05d3b87526347ab9862c774ca27927db748106",
+      "block": 12209758,
+      "gasUsed": 1559911,
+      "feeWei": "77995576518487",
+      "status": "success",
+      "secs": 11.1
+    },
+    {
+      "step": "seat 14 seals Moon 2 (29s to encrypt, +6s)",
+      "kind": "seal",
+      "from": "0x9E22655E1C9fc614E894229349d75246a5552062",
+      "seat": 14,
+      "moon": 2,
+      "hash": "0x8f7fe54748838eebdb31a87400acf79fc6568a562bb601948955f6a64d2ed32b",
+      "block": 12209759,
+      "gasUsed": 1898568,
+      "feeWei": "94928432275656",
+      "status": "success",
+      "secs": 15.7
+    },
+    {
+      "step": "seat 1 seals Moon 3 (30s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xC8e33a549f6C267cF692878c22d211F311859D18",
+      "seat": 1,
+      "moon": 3,
+      "hash": "0xfd7cb0d1afc89a292e2cc7848d2f99ffb184573df52ea4aa03d0391ab6599d04",
+      "block": 12209765,
+      "gasUsed": 1559927,
+      "feeWei": "77996376518759",
+      "status": "success",
+      "secs": 10.8
+    },
+    {
+      "step": "seat 2 seals Moon 3 (29s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xb59690aF379aA2ec271E55eed10F44774156e9b3",
+      "seat": 2,
+      "moon": 3,
+      "hash": "0x05dae59dc5c874d9599a00960cb1c24d9476ffc6ef1326cafe0d7d06fb570c13",
+      "block": 12209765,
+      "gasUsed": 1559923,
+      "feeWei": "77996176518691",
+      "status": "success",
+      "secs": 10
+    },
+    {
+      "step": "seat 4 seals Moon 3 (27s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x02a8a8D7E4192a9C9ac35a128CbDa48b5cFC6525",
+      "seat": 4,
+      "moon": 3,
+      "hash": "0x363d3ce26168ba912555ef4fb4a9d8d98973c7b87765be00a26654db2fee1bc5",
+      "block": 12209765,
+      "gasUsed": 1898576,
+      "feeWei": "94928832275792",
+      "status": "success",
+      "secs": 6.4
+    },
+    {
+      "step": "seat 12 seals Moon 3 (18s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f",
+      "seat": 12,
+      "moon": 3,
+      "hash": "0x356b684843a84eca06832bac085721294405acfabe71828ab7e90bbbe6a7dc44",
+      "block": 12209765,
+      "gasUsed": 1559911,
+      "feeWei": "77995576518487",
+      "status": "success",
+      "secs": 5.9
+    },
+    {
+      "step": "seat 10 seals Moon 3 (31s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xBa622D12c0a412D04f65b7b2D4e8bF053b3914E1",
+      "seat": 10,
+      "moon": 3,
+      "hash": "0x007f9d833f51b7504da73e815fa67551966ec2c93010d637185309ad74fdba2c",
+      "block": 12209766,
+      "gasUsed": 1559923,
+      "feeWei": "77996174958768",
+      "status": "success",
+      "secs": 15.9
+    },
+    {
+      "step": "seat 5 seals Moon 3 (30s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x493e46446d1D0a4731e9F20503b973f0B14b99C8",
+      "seat": 5,
+      "moon": 3,
+      "hash": "0x578ced6ef09b9b6785fdfc55bb06f82fcc36bc8d81e5ac7aec9f3dba86037935",
+      "block": 12209766,
+      "gasUsed": 1559887,
+      "feeWei": "77994374958192",
+      "status": "success",
+      "secs": 15.9
+    },
+    {
+      "step": "seat 9 seals Moon 3 (24s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB",
+      "seat": 9,
+      "moon": 3,
+      "hash": "0x68a521d0d5c7ed7c9e7b47e9778e2d492d56ea0a84377642b6ca81b0fcdbf87a",
+      "block": 12209766,
+      "gasUsed": 1559911,
+      "feeWei": "77995574958576",
+      "status": "success",
+      "secs": 16.7
+    },
+    {
+      "step": "seat 6 seals Moon 3 (30s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0xA40DD1D787f17203aD4cF5AF84f6219BD8B01472",
+      "seat": 6,
+      "moon": 3,
+      "hash": "0x7d80618d7552b3270470b783e303aabe18dc277e9fc625c20d635ffa5de1e91a",
+      "block": 12209766,
+      "gasUsed": 1898552,
+      "feeWei": "94927630376832",
+      "status": "success",
+      "secs": 15.6
+    },
+    {
+      "step": "seat 11 seals Moon 3 (31s to encrypt, +0s)",
+      "kind": "seal",
+      "from": "0x544dF4C9403664B23D082879611aa3f955a2dEb3",
+      "seat": 11,
+      "moon": 3,
+      "hash": "0x5d0f0063770b897464769c71ecbf0258d866a7aa9f6e2c172c4b1758e5b1c694",
+      "block": 12209766,
+      "gasUsed": 1559927,
+      "feeWei": "77996374958832",
+      "status": "success",
+      "secs": 16.2
+    },
+    {
+      "step": "beginReveal",
+      "kind": "beginReveal",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "hash": "0xf7ececfd53f62a90d50a5b2fe7c248755e422365df4a4e576583f33fe9678175",
+      "block": 12209773,
+      "gasUsed": 5537220,
+      "feeWei": "276861088595520",
+      "status": "success",
+      "secs": 13.2
+    },
+    {
+      "step": "settle",
+      "kind": "settle",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "hash": "0x732681270565aae8f81379645f95e710897697abcaad49745456ac7452c06357",
+      "block": 12209776,
+      "gasUsed": 636946,
+      "feeWei": "31847310191136",
+      "status": "success",
+      "secs": 15.2
+    },
+    {
+      "step": "pay seats 0-4",
+      "kind": "pay",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "hash": "0x3d05fa0a8d7c3a6f28476f23e9718e90f65ff8b34d9725d74f7b475861ec0c95",
+      "block": 12209778,
+      "gasUsed": 4847734,
+      "feeWei": "242386772716010",
+      "status": "success",
+      "secs": 8.4
+    },
+    {
+      "step": "pay seats 5-9",
+      "kind": "pay",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "hash": "0xbd6823ebf28b06ed7cb926c6d62bb8802a5ce5fde2a62fb6a79cda136f275a90",
+      "block": 12209779,
+      "gasUsed": 2977102,
+      "feeWei": "148855144656530",
+      "status": "success",
+      "secs": 16.9
+    },
+    {
+      "step": "pay seats 10-14",
+      "kind": "pay",
+      "from": "0x9dbd4FFfF70FF804c17A276186738Eb596322C30",
+      "hash": "0xd51a410d411bb74bb6564126147ffdc9e761a65bf469d69507b2c54f81d3269f",
+      "block": 12209780,
+      "gasUsed": 2977098,
+      "feeWei": "148854944656470",
+      "status": "success",
+      "secs": 8.2
+    }
+  ],
+  "finishedAt": "2026-11-25T13:17:56.837Z"
+}

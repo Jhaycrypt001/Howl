@@ -1,0 +1,37 @@
+{
+  "name": "howl",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Howl: a 15-seat werewolf game where nobody, not even the house, can see the cards. Built on Zama FHE.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "shared",
+    "contracts",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "wallets": "node scripts/balances.mjs",
+    "compile": "npm run compile -w contracts",
+    "test": "npm test -w contracts",
+    "server": "npm run dev -w server",
+    "keeper": "npm run keeper -w server",
+    "bots": "npm run bots -w server --",
+    "typecheck:server": "npm run typecheck -w server",
+    "smoke:server": "npm run smoke -w server",
+    "smoke:auth": "npm run smoke:auth -w server",
+    "smoke:seats": "npm run smoke:seats -w server",
+    "smoke:faucet": "npm run smoke:faucet -w server",
+    "smoke:chat": "npm run smoke:chat -w server",
+    "smoke:keeper": "npm run smoke:keeper -w server",
+    "smoke:hollow": "npm run smoke:hollow -w server",
+    "web": "npm run dev -w web",
+    "build:web": "npm run build -w web",
+    "typecheck:web": "npm run typecheck -w web",
+    "smoke:burner": "npm run smoke:burner -w web",
+    "smoke:coins": "npm run smoke:coins -w web"
+  }
+}

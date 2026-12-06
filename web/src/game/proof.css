@@ -1,0 +1,83 @@
+/* /proof: the contract card, the card-permission check and every settled game's re-score. */
+.pf .g-card + .g-card { margin-top: 20px; }
+.pf .pf-block { margin: 0 0 16px; }
+.pf .pf-mono, .pf code { font-family: var(--mono); font-size: 0.92em; }
+.pf .g-card a { color: var(--moon); }
+
+.pf-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.pf-list li { font-size: var(--fs-ui); color: var(--cream-dim); line-height: 1.5; padding-left: 26px; position: relative; }
+.pf-list li > .pf-ok:first-child,
+.pf-list li > .pf-bad:first-child { position: absolute; left: 0; top: 0; }
+.pf-list.pf-tight { gap: 4px; margin: 6px 0 0; }
+.pf-list.pf-tight li { font-size: var(--fs-small); }
+
+.pf-ok { color: var(--moon); font-weight: 600; }
+.pf-bad { color: var(--amber); font-weight: 600; }
+
+.pf-games { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.pf-game { border-top: 1px solid var(--edge-soft); padding-top: 14px; }
+.pf-game-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.pf-game-head a { color: var(--cream); font-weight: 600; text-decoration: none; }
+.pf-game-head a:hover { text-decoration: underline; }
+.pf-game-head .g-muted { font-size: var(--fs-small); }
+.pf-game-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.pf-game p.g-warn, .pf-game p.l-reading { margin: 10px 0 0; font-size: var(--fs-small); }
+.pf-result { margin-top: 10px; }
+.pf-result > p { margin: 0; font-size: var(--fs-small); color: var(--cream); padding-left: 0; }
+.pf-result > p .pf-ok, .pf-result > p .pf-bad { margin-right: 6px; }
+
+/* --- where you are in the games, and the lookup ---------------------------------------------- */
+.pf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 28px 0 14px;
+}
+.pf-where { display: grid; gap: 4px; min-width: 0; }
+.pf-where .g-eyebrow { margin: 0; }
+.pf-bar p.pf-range { margin: 0; font-size: 1.2rem; color: var(--cream); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pf-where .g-textbtn { justify-self: start; }
+.pf-find { display: grid; gap: 6px; flex: 0 1 340px; }
+.pf-find label { font-size: var(--fs-small); color: var(--cream-dim); }
+.pf-find-row { display: flex; gap: 8px; }
+.pf-find input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-soft);
+  background: var(--night-2);
+  color: var(--cream);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.pf-find input::placeholder { color: color-mix(in srgb, var(--cream-dim) 70%, transparent); }
+.pf-find input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.pf-find .btn { padding: 0.6em 1.2em; }
+.pf-find .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.pf-bar p.g-warn { margin: 2px 0 0; font-size: var(--fs-small); }
+
+.pf-games-wrap { transition: opacity 0.15s; }
+.pf-games-wrap.busy { opacity: 0.55; pointer-events: none; }
+
+.pf-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge-soft);
+}
+.pf-pager .btn { padding: 0.6em 1.1em; }
+.pf-pager .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.pf-pos { font-size: var(--fs-small); color: var(--cream-dim); text-align: center; }
+
+@media (max-width: 640px) {
+  .pf-find { flex: 1 1 100%; }
+  .pf-pager { flex-wrap: wrap; justify-content: center; }
+  .pf-pos { order: -1; flex: 1 1 100%; }
+}

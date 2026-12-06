@@ -1,0 +1,224 @@
+{
+  "howl": "0xAb87Cb4Be14B51779D8acf9E77a0830e3527925e",
+  "chainId": 11155111,
+  "startedAt": "2026-11-25T12:43:46.559Z",
+  "moonSecs": 90,
+  "encryptWorkers": 3,
+  "players": [
+    "0xb59690aF379aA2ec271E55eed10F44774156e9b3",
+    "0xC8e33a549f6C267cF692878c22d211F311859D18",
+    "0xE356039C0d3BEBacCFa4cd3AB1F56d48380784b5",
+    "0x02a8a8D7E4192a9C9ac35a128CbDa48b5cFC6525",
+    "0x97CECCEe5648Db89fEe2A3655ba96b9A20a1071a",
+    "0x493e46446d1D0a4731e9F20503b973f0B14b99C8",
+    "0xb9F0959Ada060263A14B5dB40E1273C8a1dfEd40",
+    "0x7e909604A72F19E5960804f0Def5c6Ac72A39A99",
+    "0xA40DD1D787f17203aD4cF5AF84f6219BD8B01472",
+    "0x4f829F7aEd93b2cFD85a5660fF7B02f12F7C45eB",
+    "0x544dF4C9403664B23D082879611aa3f955a2dEb3",
+    "0xBa622D12c0a412D04f65b7b2D4e8bF053b3914E1",
+    "0x9E22655E1C9fc614E894229349d75246a5552062",
+    "0x85a0b0671658C33c5302c0bd28eF6C5eA7Cb473f",
+    "0x404d9C534aD0d3229C28660Fe925cbfcC2BA95e6"
+  ],
+  "seats": [],
+  "missedSeals": [],
+  "encryptMs": [],
+  "gas": {
+    "setup: ETH": {
+      "txs": 1,
+      "gas": 21000,
+      "each": 21000
+    }
+  },
+  "checks": [
+    {
+      "ok": true,
+      "what": "the RPC is Sepolia"
+    },
+    {
+      "ok": true,
+      "what": "Howl has code at the address in shared/src/addresses.ts"
+    },
+    {
+      "ok": true,
+      "what": "Howl stakes in cUSDT"
+    },
+    {
+      "ok": true,
+      "what": "Howl's reads run HowlViews from shared/src/addresses.ts"
+    },
+    {
+      "ok": true,
+      "what": "rules() answers through the fallback with shared/src/abi.ts: 15 seats, 10 cUSDT"
+    }
+  ],
+  "txs": [
+    {
+      "step": "ETH 0.003 to 0xA40D…1472",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xc7740009f74f40ea799d52e6576a90671c17f1af06c8f3989375668f90d93477",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 13.9
+    },
+    {
+      "step": "ETH 0.003 to 0x7e90…9A99",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xa7a3557ba0982afdfec363003a7e2686fab2a1732164a3a7904e593c41979512",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14
+    },
+    {
+      "step": "ETH 0.003 to 0xb596…e9b3",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xcaff88dd9316ef10c1f178e80bf881ad50a0f6c10f735269d353b5af65eafd99",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14
+    },
+    {
+      "step": "ETH 0.003 to 0xC8e3…9D18",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xe96049cca213641994c1155e366bd248a525fc82eac9f3fdc78bde1c54af8b65",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.1
+    },
+    {
+      "step": "ETH 0.003 to 0x9E22…2062",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xfc1bb2b33a77a1bafdba2f552350a951124a3ab39e72e2bebc48504af7c949c9",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.1
+    },
+    {
+      "step": "ETH 0.003 to 0x02a8…6525",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xfd325555100511452048c58d72756467ad746900afcc849977a8d3b192774f5a",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.2
+    },
+    {
+      "step": "ETH 0.003 to 0x544d…dEb3",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x1f06d9209abd66eea6ead7a49cd4400088575af48d525bc9aecd6a192a65cd82",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.2
+    },
+    {
+      "step": "ETH 0.003 to 0x85a0…473f",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x42161df50a92b12ce8782716fb4aadbc1936896460a42f1d28892406a44c7aa7",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.2
+    },
+    {
+      "step": "ETH 0.003 to 0xE356…84b5",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xcbef4076a21d8e4e646a109826ca0f7b4068fbb74e662cf17977a2ae8f367160",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    },
+    {
+      "step": "ETH 0.003 to 0x97CE…071a",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x952d47750decd6676f0a8406a96a451abfdc2d5f95eba00b788467ed4f7e189a",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    },
+    {
+      "step": "ETH 0.003 to 0xb9F0…Ed40",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x9aa9cdb703323ff9fcb3959e15461481a4d8aa04df848132fb0be5a4bbedbea7",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    },
+    {
+      "step": "ETH 0.003 to 0x493e…99C8",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0x1e9a434e80796e11990d5691e0023ce45e1c038a164e84084316a95b69c64810",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    },
+    {
+      "step": "ETH 0.003 to 0x404d…95e6",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xf847494e2690a14e2d76a7404048dd5fa1c35335c2821834f8f36a8663d63bb8",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    },
+    {
+      "step": "ETH 0.003 to 0x4f82…45eB",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xbbccaa0adbc3844a1222a0a92a3c098db2687fd545f475b95d89ed5a1735dfa2",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    },
+    {
+      "step": "ETH 0.003 to 0xBa62…14E1",
+      "kind": "setup: ETH",
+      "from": "0x203BDFC8174f94A16F118b0Eb5090d076e3c8701",
+      "hash": "0xbcc6ef1ed7ddaccde727ab834ff4650a74ebcd2a24b7de888e0300a2a1689df7",
+      "block": 12209618,
+      "gasUsed": 21000,
+      "feeWei": "1050000294000",
+      "status": "reverted",
+      "secs": 14.3
+    }
+  ],
+  "finishedAt": "2026-11-25T12:44:08.282Z"
+}

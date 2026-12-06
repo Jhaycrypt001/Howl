@@ -1,0 +1,34 @@
+/* ?judge: the checklist card, pinned over the game. Folds to its header so it never hides the Square. */
+.jd {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(72vh, 720px);
+  overflow: auto;
+  margin: 0;
+  padding: 14px 16px 16px;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
+}
+.jd.jd-folded { max-height: none; overflow: visible; padding-bottom: 12px; }
+.jd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.jd-head .g-eyebrow { margin: 0; }
+.jd-head-acts { display: flex; gap: 14px; }
+.jd-steps > li { padding-top: 10px; padding-bottom: 10px; }
+.jd-steps h3 { font-size: var(--fs-small); }
+.jd-steps p { font-size: var(--fs-small); margin: 0 0 8px; color: var(--cream-dim); line-height: 1.5; }
+.jd-steps .btn { margin-top: 2px; }
+.jd .jd-fine { font-size: var(--fs-micro); color: var(--cream-dim); }
+.jd a { color: var(--moon); }
+.jd .jd-wait { color: var(--cream-dim); font-weight: 600; }
+.jd .pf-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.jd .pf-list li { font-size: var(--fs-small); color: var(--cream-dim); line-height: 1.5; padding-left: 20px; position: relative; }
+.jd .pf-list li > span:first-child { position: absolute; left: 0; top: 0; }
+.jd .pf-ok { color: var(--moon); font-weight: 600; }
+.jd .pf-bad { color: var(--amber); font-weight: 600; }
+.jd .pf-mono { font-family: var(--mono); font-size: 0.92em; }
+@media (max-width: 640px) {
+  .jd { right: 8px; left: 8px; bottom: 8px; width: auto; max-height: 60vh; }
+}
+.jd .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }

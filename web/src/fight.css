@@ -1,0 +1,241 @@
+/* =========================================================================================
+ * The fight (Fight.tsx)
+ *
+ * A tall section with a stage pinned inside it. The canvas paints the fight; the HTML on top
+ * carries the words, so they stay real text: selectable, translatable, read by screen readers.
+ *
+ * Layout: on wide screens the copy sits in a column on the left and the fighters stand right
+ * of centre. Below 1180px the copy moves to the top of the stage and the fighters to the bottom
+ * third, so the two never share pixels. The canvas publishes where the fighters stand as
+ * --stage-x / --stage-top, and the move callout is placed with those.
+ * ========================================================================================= */
+
+.fight {
+  position: relative;
+  height: 480vh;            /* 3.8 screens of pinned scroll: one per move, plus room to land */
+  background: var(--night);
+}
+
+.fight-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.fight-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- the words -------------------------------------------------------------------------------- */
+
+.fight-copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(380px, 26vw);
+}
+
+.fight-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.fight-top .eyebrow { margin: 0; }
+
+.fight-skip {
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 200ms var(--ease);
+}
+.fight-skip:hover,
+.fight-skip:focus-visible { color: var(--cream); }
+.fight-skip .arrow { display: inline-block; transition: translate 260ms var(--ease-spring); }
+.fight-skip:hover .arrow { translate: 3px 0; }
+
+.fight-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Every move's caption sits in the same grid cell, so the block is as tall as the longest one
+ * and nothing below it jumps when the caption changes. */
+.fight-beats {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fight-beat {
+  grid-area: 1 / 1;
+  opacity: 0;
+  translate: 0 14px;
+  visibility: hidden;
+  transition:
+    opacity 260ms var(--ease),
+    translate 360ms var(--ease),
+    visibility 0s linear 360ms;
+}
+.fight-beat.on {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    opacity 360ms var(--ease) 80ms,
+    translate 520ms var(--ease) 80ms,
+    visibility 0s;
+}
+
+.fight-move {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.fight-move .num { color: var(--cream-dim); letter-spacing: 0.08em; }
+
+.fight-beat h3 {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+
+.fight-body {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--cream-dim);
+  text-wrap: pretty;
+}
+
+.fight-cta {
+  margin-top: 30px;
+  opacity: 0;
+  translate: 0 10px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 240ms var(--ease),
+    translate 360ms var(--ease),
+    visibility 0s linear 360ms;
+}
+.fight-cta.on {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 420ms var(--ease) 120ms,
+    translate 560ms var(--ease-spring) 120ms,
+    visibility 0s;
+}
+
+/* --- the HUD on the stage ------------------------------------------------------------------- */
+
+.fight-hits {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  bottom: 26px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  pointer-events: none;
+}
+.fight-hits .num { color: var(--amber); }
+
+/* The name of a move, struck over the fighters as it lands. Restarted from script each time. */
+.fight-callout {
+  position: absolute;
+  z-index: 1;
+  left: var(--stage-x, 60%);
+  top: var(--stage-top, 30%);
+  translate: -50% -50%;
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--amber);
+  text-shadow:
+    0 0 18px color-mix(in srgb, var(--amber) 70%, transparent),
+    0 0 48px color-mix(in srgb, var(--amber) 35%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.fight-callout.on { animation: fight-pop 900ms var(--ease) both; }
+
+@keyframes fight-pop {
+  0%   { opacity: 0; scale: 1.35; }
+  12%  { opacity: 1; scale: 1; }
+  70%  { opacity: 1; scale: 0.98; }
+  100% { opacity: 0; scale: 0.96; }
+}
+
+/* --- narrower: words on top, fighters below ------------------------------------------------- */
+
+@media (max-width: 1179px) {
+  .fight-copy {
+    top: calc(var(--hdr) + 16px);
+    translate: none;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    max-width: 560px;
+  }
+  .fight-top { margin-bottom: 16px; }
+  .fight-move { margin-bottom: 10px; }
+  .fight-beat h3 { margin-bottom: 10px; }
+  .fight-cta { margin-top: 18px; }
+  .fight-hits { left: auto; right: var(--gutter); bottom: 18px; }
+}
+
+@media (max-width: 699px) {
+  .fight-callout { font-size: var(--fs-h3); }
+  .fight-body { font-size: var(--fs-small); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fight-beat,
+  .fight-beat.on,
+  .fight-cta,
+  .fight-cta.on { translate: none; }
+}

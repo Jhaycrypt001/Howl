@@ -1,0 +1,124 @@
+/* Howl's brand, in one place.
+ *
+ * The five colours are the ones from the art brief, so the site and the concept art were lit by
+ * the same lamps: warm amber firelight from below, cool moonlight from above, and a salmon red
+ * that belongs to the wolf and to nothing else. That last rule matters -- salmon is never used
+ * for a button, an error or a link, so the first time a player sees it they know what it means.
+ */
+:root {
+  --night: #0c0d10;
+  --night-2: #141519;
+  --night-3: #1c1e23;
+  --amber: #f2b443;
+  --amber-dim: #a87a2c;
+  --cream: #efe8d8;
+  --cream-dim: #9a948a;
+  --wolf: #ff7a5c;
+  --wolf-deep: #3a1714;
+  --moon: #9fb4e0;
+
+  --edge: color-mix(in srgb, var(--cream) 12%, transparent);
+  --edge-soft: color-mix(in srgb, var(--cream) 6%, transparent);
+
+  --display: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --body: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* --- type scale ---
+   *
+   * These are not invented. They are measured off atto.namite.xyz's shipped stylesheet, which
+   * is the reference for "the text is too large". Two things matter more than the numbers:
+   *
+   *   1. The vw RATE is low. Body moves at 1.3vw, display at most 6.5vw. A high rate is what
+   *      makes type shout on a laptop and break on a phone -- at 1920px, 7.5vw is 144px before
+   *      the clamp even catches it, and that is what we had.
+   *   2. The ceiling is low. The biggest headline on that entire site is 96px.
+   *
+   * Every size on this site comes from this list. Nothing types a raw font-size. */
+  --fs-display: clamp(2.5rem, 6.5vw, 6rem);       /*  40 - 96px : the hero, once per page */
+  --fs-h2:      clamp(2.25rem, 4.6vw, 4.5rem);    /*  36 - 72px : section headings */
+  --fs-h3:      clamp(1.9rem, 2.9vw, 3rem);       /*  30 - 48px : sub headings */
+  --fs-h4:      clamp(1.15rem, 1.5vw, 1.45rem);   /*  18 - 23px : card titles */
+  --fs-lede:    clamp(1.05rem, 1.4vw, 1.3rem);    /*  17 - 21px : the paragraph under a heading */
+  --fs-body:    clamp(1rem, 1.3vw, 1.2rem);       /*  16 - 19px : everything else */
+  --fs-small:   clamp(0.8rem, 0.9vw, 0.9rem);     /*  13 - 14px : captions, footers */
+  --fs-micro:   clamp(0.62rem, 0.7vw, 0.72rem);   /*  10 - 12px : eyebrows, HUD marks */
+  --fs-ui:      clamp(0.9rem, 1vw, 1rem);         /*  14 - 16px : buttons, nav, card copy */
+  /* The one outsized word: the outlined HOWL behind the Owl. Decoration, never read, so it is
+   * the only size allowed past the display ceiling -- and atto's equivalent is 140-260px. */
+  --fs-giant:   clamp(5.5rem, 20vw, 19rem);       /*  88 - 304px */
+
+  /* Large type needs tightening; small type needs opening. This is most of why a headline
+   * looks professionally set rather than merely big. */
+  --ls-display: -0.045em;
+  --ls-h2: -0.03em;
+  --ls-eyebrow: 0.18em;
+
+  /* --- easing ---
+   * Three curves, each with a job, taken from the same teardown. More than this and a site
+   * feels assembled rather than authored. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);          /* arrivals: the workhorse */
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);   /* things that should overshoot a little */
+  --ease-out: cubic-bezier(0.55, 0, 0.9, 0.55);    /* exits */
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+/* Anchor links glide rather than jump -- unless the reader asked for things not to move. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--cream);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: var(--fs-display); letter-spacing: var(--ls-display); line-height: 0.98; }
+h2 { font-size: var(--fs-h2);      letter-spacing: var(--ls-h2);      line-height: 1.04; }
+h3 { font-size: var(--fs-h3);      letter-spacing: -0.02em;           line-height: 1.1; }
+
+/* Every number on this site -- a stake, a pot, a countdown, a seat -- is mono and tabular, so a
+ * ticking clock does not jitter its own layout as the digits change width. */
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+a { color: inherit; }
+
+::selection { background: var(--amber); color: var(--night); }
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Respecting this is not politeness, it is a safety setting: the entry sequence pulses a large
+ * glow and the background plates drift, and that combination is exactly what triggers vestibular
+ * migraine. Everything still happens, it just arrives instead of travelling. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,331 @@
+/* The reveal (3.8): a finished table, opened.
+ *
+ * This is the one screen where salmon is everywhere it may be: the wolves are out. It still never
+ * colours a button, a link or an error. Your own money stays amber, the chain's light stays moon
+ * blue, and a mismatch is cream on an amber rule like every other warning.
+ */
+
+.g-main:has(.v-reveal) { max-width: 1280px; }
+
+/* Balanced rows, so no column runs on past its neighbour:
+ *   the wolves
+ *   your night  | the pot
+ *   the hunt
+ *   checked     | on Sepolia
+ *   what was said
+ * Paired cards stretch to the same height; the wide ones span both columns. */
+.v-reveal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.v-reveal > .g-card { margin: 0; min-width: 0; }
+.v-hero,
+.v-hunt,
+.v-reveal > .m-said { grid-column: 1 / -1; }
+
+/* Screen readers get the table's caption; eyes get the card's heading. */
+.v-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- the hero: who the wolves were ------------------------------------------------------- */
+.v-hero {
+  background:
+    radial-gradient(720px 280px at 100% 0%, color-mix(in srgb, var(--wolf) 11%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--wolf-deep) 38%, var(--night-2)), color-mix(in srgb, var(--night-2) 55%, var(--night)));
+  border-color: color-mix(in srgb, var(--wolf) 18%, var(--edge-soft));
+}
+.v-hero h2 {
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  max-width: 24ch;
+  margin-bottom: 0;
+}
+.v-hero h2 .num { color: var(--wolf); }
+
+.v-wolves {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0 18px;
+  padding: 0;
+}
+.v-wolf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon n"
+    "icon who"
+    "found found";
+  gap: 2px 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--wolf) 28%, transparent);
+  background: color-mix(in srgb, var(--wolf-deep) 55%, transparent);
+}
+.v-wolf-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--wolf);
+  background: color-mix(in srgb, var(--wolf) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wolf) 40%, transparent);
+}
+.v-wolf-icon svg,
+.v-you-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.v-wolf-icon svg { fill: color-mix(in srgb, var(--wolf) 30%, transparent); }
+.v-wolf-n {
+  grid-area: n;
+  font-family: var(--display);
+  font-size: var(--fs-h4);
+  line-height: 1.1;
+  color: var(--wolf);
+}
+.v-wolf-who {
+  grid-area: who;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-small);
+  color: var(--cream);
+}
+.v-wolf-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-wolf-found {
+  grid-area: found;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--wolf) 16%, transparent);
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+}
+.v-wolf-found .num { color: var(--cream); }
+
+.g-card p.v-status {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--cream);
+}
+.v-status .m-dot { flex: none; translate: 0 -1px; }
+.v-status .m-dot.live {
+  background: var(--moon);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--moon) 18%, transparent);
+  animation: g-breathe 1.6s ease-in-out infinite;
+}
+
+/* Before the reveal is open: one card, the width of the page. */
+.v-wait h2 { font-size: var(--fs-h4); line-height: 1.2; margin-bottom: 12px; }
+.g-card p.v-step { margin: 0; color: var(--cream); max-width: 64ch; animation: g-breathe 2.4s ease-in-out infinite; }
+.v-wait .g-warn + .btn { margin-top: 4px; }
+
+/* --- your night -------------------------------------------------------------------------- */
+.v-you-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.v-you-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+.v-you-icon svg .lit { fill: currentColor; stroke: none; }
+.v-you-icon.villager {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 35%, transparent);
+}
+.v-you-icon.wolf {
+  color: var(--wolf);
+  background: color-mix(in srgb, var(--wolf) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wolf) 40%, transparent);
+}
+.v-you-icon.wolf svg { fill: color-mix(in srgb, var(--wolf) 30%, transparent); }
+.g-card p.v-you-seat {
+  margin: 0 0 2px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.v-you-head h2 { margin: 0; }
+.v-wolfword { color: var(--wolf); }
+.v-villword { color: var(--amber); }
+
+.m-picks.v-mine { margin: 4px 0 18px; }
+.m-picks.v-mine li { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.v-mine .m-pick-what { white-space: normal; }
+
+.v-pts { color: var(--cream-dim); }
+.v-pts.on { color: var(--amber); }
+
+.v-take {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--amber) 26%, transparent);
+  background: color-mix(in srgb, var(--amber) 7%, transparent);
+}
+.v-take-label { font-size: var(--fs-small); color: var(--cream-dim); }
+.v-take strong { font-family: var(--display); font-size: var(--fs-h4); font-weight: 600; color: var(--amber); white-space: nowrap; }
+.v-take-net { grid-column: 1 / -1; justify-self: end; font-size: var(--fs-micro); color: var(--cream-dim); }
+
+.v-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.v-acts .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+
+/* --- the hunt: every seat, every Moon ----------------------------------------------------- */
+.v-scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
+.v-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  color: var(--cream);
+}
+.v-table th,
+.v-table td { padding: 9px 8px; border-top: 1px solid var(--edge-soft); vertical-align: middle; }
+.v-table thead th {
+  border-top: 0;
+  padding-top: 0;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  text-align: left;
+  white-space: nowrap;
+}
+.v-table thead th.v-moon { text-align: center; }
+.v-weight { display: block; margin-top: 2px; letter-spacing: 0; text-transform: none; color: var(--amber-dim); }
+.v-table .v-r { text-align: right; }
+.v-table .v-c { text-align: center; }
+.v-table tbody th { font-weight: 400; text-align: left; }
+
+.v-seat { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v-n { flex: none; color: var(--cream-dim); }
+.v-who { min-width: 0; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.v-table tr.wolf { background: color-mix(in srgb, var(--wolf-deep) 45%, transparent); }
+.v-table tr.wolf .v-n { color: var(--wolf); }
+.v-table tr.mine { background: color-mix(in srgb, var(--amber) 7%, transparent); }
+.v-table tr.mine th { box-shadow: inset 2px 0 0 var(--amber); }
+.v-table tr.mine .v-n { color: var(--amber); }
+
+.v-pick {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  min-width: 2.6em;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.v-pick sup { font-size: 0.72em; line-height: 0; margin-left: 2px; }
+.v-pick.found {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 42%, transparent);
+}
+.v-pick.again { color: var(--cream-dim); box-shadow: inset 0 0 0 1px var(--edge); }
+.v-pick.miss { color: var(--cream-dim); }
+.v-pick.none { color: var(--edge); }
+
+.v-takes { white-space: nowrap; }
+.v-takes .m-check { display: inline-block; margin-left: 6px; vertical-align: -2px; }
+
+.v-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 18px 0 0;
+  padding: 0;
+  font-size: var(--fs-small);
+  color: var(--cream-dim);
+}
+.v-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.v-legend .v-pick.miss,
+.v-legend .v-pick.none { box-shadow: inset 0 0 0 1px var(--edge-soft); }
+.v-legend .v-pick.none { color: var(--cream-dim); }
+
+/* --- checked in this browser --------------------------------------------------------------- */
+.v-checklist { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
+.v-checklist li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--cream);
+}
+.v-checklist .m-check { margin-top: 3px; }
+.v-checks .g-warn { margin: 14px 0 0; }
+
+/* --- on Sepolia ---------------------------------------------------------------------------- */
+.v-txs { list-style: none; margin: 0; padding: 0; }
+.v-txs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--edge-soft);
+  font-size: var(--fs-small);
+  color: var(--cream);
+}
+.v-txs li:first-child { border-top: 0; padding-top: 0; }
+.g-card p.v-others { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--edge-soft); font-size: var(--fs-small); }
+
+/* --- narrower ------------------------------------------------------------------------------ */
+@media (max-width: 980px) {
+  /* One column: the wolves, your night, the hunt, the pot, the checks, the chain. */
+  .v-reveal { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .v-wolves { grid-template-columns: minmax(0, 1fr); }
+  .v-hero h2 { font-size: var(--fs-h4); line-height: 1.2; }
+  /* The hunt fits a phone without scrolling sideways: names and tags step out of sight (screen
+     readers still get them), and the row colours carry the wolves and your seat. */
+  .v-hunt { padding-inline: 14px; }
+  .v-table th,
+  .v-table td { padding: 8px 4px; }
+  .v-table thead th { letter-spacing: 0.02em; }
+  .v-who,
+  .v-seat .m-tag {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .v-pick { min-width: 2.1em; padding: 2px 3px; }
+  .v-takes .m-check { margin-left: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-status .m-dot.live,
+  .g-card p.v-step { animation: none; }
+}

@@ -1,0 +1,42 @@
+# secrets: never committed
+.env
+*.env
+!.env.example
+
+# the friend's repo we learn from (MIT); kept local only
+reference/
+
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+coverage.json
+
+# hardhat / fhevm
+contracts/artifacts/
+contracts/cache/
+contracts/types/
+contracts/fhevmTemp/
+
+# probe + e2e run logs (tx hashes are fine to keep; raw logs are not)
+*.log
+tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# raw concept art (the game ships the packed versions in web/public/art) and working notes: kept on
+# the dev PC
+howl images/
+PROGRESS.md
+BUILD-PLAN.md
+BREAKDOWN.md
+CHARACTER-PROMPTS.md
+WEB-DESIGN.md
+
+# TypeScript incremental build state
+*.tsbuildinfo

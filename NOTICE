@@ -1,0 +1,16 @@
+Howl
+Copyright (c) 2026 Jhaycrypt001. Licensed under the MIT License (see LICENSE).
+
+This project adapts code patterns from Crownfall:
+  https://github.com/neromtoobad/crownfall
+  Copyright (c) 2026 Crownfall (github.com/neromtoobad)
+  Licensed under the MIT License.
+
+What was adapted (patterns only, rewritten for Howl): the walk controller,
+the camera-follow approach, the "press E to act" interaction prompt, the
+room-teleport idea for the off-map game stage, the procedural world helpers,
+and the rule-based "barks" line engine. No Crownfall art, models, textures,
+audio or copy is used.
+
+Built on Zama's FHEVM (@fhevm/solidity, BSD-3-Clause-Clear) and
+OpenZeppelin Confidential Contracts (MIT).
