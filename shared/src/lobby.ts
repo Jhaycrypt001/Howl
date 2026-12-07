@@ -31,6 +31,22 @@ export interface LobbyTable {
   code?: string;
   /** You opened it, or you hold a seat pass at it. */
   mine: boolean;
+  /** Opened by the schedule as the day's Full Moon. */
+  fullMoon: boolean;
+  /** The Full Moon only: when its seats stop being held for people and bots fill the rest, as long
+   *  as one person is sitting. 0 for any other table. */
+  botsAt: number;
+}
+
+/** The daily Full Moon table, as the lobby counts down to it. */
+export interface FullMoonView {
+  /** "HH:MM", UTC, every day. */
+  atUtc: string;
+  moonSecs: number;
+  /** How long after it opens the seats are held for people, before bots fill what's still empty. */
+  holdSecs: number;
+  /** When the next one opens, unix seconds: tomorrow's once today's has opened. */
+  nextAt: number;
 }
 
 export interface TablesList {
@@ -44,6 +60,8 @@ export interface TablesList {
   mine: LobbyTable[];
   /** How many tables the contract has opened, all time. */
   total: number;
+  /** The daily Full Moon, or null when this server doesn't run one. */
+  fullMoon: FullMoonView | null;
 }
 
 /** One seat, as the table screen draws it. */

@@ -238,7 +238,10 @@ export async function accept(session: Session | null, input: IncomingChat): Prom
     throw new ChatError("bad_clock", "Your clock is a long way off ours, so that message was refused.");
   }
 
-  const body = normalizeBody(String(input.body ?? ""));
+  const raw = String(input.body ?? "");
+  // Cheap first: never normalise or split a body that is far over the limit.
+  if (raw.length > CHAT_MAX_CHARS * 4) throw new ChatError("too_long", `The limit is ${CHAT_MAX_CHARS} characters.`);
+  const body = normalizeBody(raw);
   if (!body) throw new ChatError("empty", "An empty message isn't worth sending.");
   // Counted in code points, not UTF-16 units, so an emoji costs one character rather than two.
   const chars = [...body].length;
@@ -284,6 +287,11 @@ export async function accept(session: Session | null, input: IncomingChat): Prom
   const nk = rateKey(tableId, seat);
   const seen = usedNonces.get(nk) ?? new Set<string>();
   if (seen.has(String(nonce))) throw new ChatError("replay", "That message was already sent.");
+  // The memory set is empty after a restart, and a line's signature is public once it's out: the
+  // database remembers every nonce a seat has used, so a copied line can't be sent again.
+  if (one("SELECT 1 AS x FROM messages WHERE table_id = ? AND seat = ? AND nonce = ?", tableId, seat, nonce)) {
+    throw new ChatError("replay", "That message was already sent.");
+  }
 
   // Flood control, per seat rather than per socket: opening a second tab must not double the rate.
   const prev = lastAt.get(nk) ?? 0;
@@ -406,8 +414,11 @@ export function history(
   tableId: number,
   opts: { forXId?: string | null; limit?: number; after?: number; hearer?: { seat: number | null } } = {},
 ): StoredChat[] {
-  const limit = Math.min(Math.max(Number(opts.limit ?? config.chat.historyPerTable), 1), config.chat.historyPerTable);
-  const after = Number(opts.after ?? 0);
+  const asked = Number(opts.limit ?? config.chat.historyPerTable);
+  // NaN would reach SQLite as a LIMIT it rejects; anything not a number means the default.
+  const limit = Number.isFinite(asked) ? Math.min(Math.max(Math.floor(asked), 1), config.chat.historyPerTable) : config.chat.historyPerTable;
+  const afterRaw = Number(opts.after ?? 0);
+  const after = Number.isFinite(afterRaw) ? afterRaw : 0;
   const rows = all<{
     id: number;
     table_id: number;
@@ -472,9 +483,16 @@ function grantOf(json: string | null): ChatGrant | null {
   }
 }
 
+/** Each mute and report is a row someone else's typing can't create, but a script could. */
+const MAX_MUTES = 200;
+const MAX_REPORTS_PER_DAY = 50;
+
 export function mute(session: Session, mutedXId: string): { muted: string[] } {
   if (!mutedXId) throw new ChatError("bad_mute", "Who do you want to mute?");
   if (mutedXId === session.xId) throw new ChatError("bad_mute", "You can't mute yourself.");
+  if (mutedXId.length > 64) throw new ChatError("bad_mute", "That isn't an account id.");
+  const n = Number(one<{ n: number }>("SELECT COUNT(*) AS n FROM mutes WHERE x_id = ?", session.xId)?.n ?? 0);
+  if (n >= MAX_MUTES) throw new ChatError("too_many_mutes", `You can mute up to ${MAX_MUTES} people. Unmute someone first.`);
   run(
     "INSERT INTO mutes (x_id, muted_x_id, created_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",
     session.xId,
@@ -498,6 +516,9 @@ export function muteList(session: Session): { muted: string[] } {
 export function report(session: Session, messageId: number, reason?: string): { reported: number } {
   const msg = one<{ id: number }>("SELECT id FROM messages WHERE id = ?", messageId);
   if (!msg) throw new ChatError("no_message", "There's no message with that id.");
+  if (one("SELECT 1 AS x FROM reports WHERE message_id = ? AND by_x_id = ?", messageId, session.xId)) return { reported: messageId };
+  const today = Number(one<{ n: number }>("SELECT COUNT(*) AS n FROM reports WHERE by_x_id = ? AND created_at > ?", session.xId, now() - 86_400)?.n ?? 0);
+  if (today >= MAX_REPORTS_PER_DAY) throw new ChatError("too_many_reports", "That's a lot of reports for one day. A person will look at the ones you've sent.");
   run(
     "INSERT INTO reports (message_id, by_x_id, reason, created_at) VALUES (?,?,?,?)",
     messageId,

@@ -12,6 +12,7 @@ import { chatRoutes } from "./relay/routes.ts";
 import { lobbyRoutes } from "./tables/routes.ts";
 import { botRoutes } from "./bots/routes.ts";
 import { leaderboardRoutes } from "./leaderboard/index.ts";
+import { cardRoutes } from "./cards/index.ts";
 import { registerChatHandlers, setSocketSession } from "./relay/handlers.ts";
 import { setSessionAttacher } from "./relay/index.ts";
 import { registerHollow } from "./hollow/index.ts";
@@ -46,13 +47,16 @@ export async function health(): Promise<Health> {
       tables: Number(one<{ n: number }>("SELECT COUNT(*) AS n FROM tables")?.n ?? 0),
     };
   } catch (e) {
-    out.db = { ok: false, error: e instanceof Error ? e.message : String(e) };
+    logr.warn("health: db", { err: e instanceof Error ? e.message : String(e) });
+    out.db = { ok: false, error: "unreachable" };
   }
   try {
     const [block, tableCount] = await Promise.all([pub().getBlockNumber(), readHowl<bigint>("tableCount")]);
     out.chain = { ok: true, chainId: config.chainId, block: block.toString(), tableCount: tableCount.toString() };
   } catch (e) {
-    out.chain = { ok: false, error: e instanceof Error ? e.message : String(e) };
+    // The raw error names the RPC URL, which may carry a provider key: log it, never serve it.
+    logr.warn("health: chain", { err: e instanceof Error ? e.message : String(e) });
+    out.chain = { ok: false, error: "unreachable" };
   }
   out.ok = out.db.ok && out.chain.ok;
   return out;
@@ -65,11 +69,14 @@ function publicConfig() {
     howl: config.howl,
     token: config.token,
     deployBlock: config.deployBlock.toString(),
-    rpcUrl: config.rpcUrls[0],
+    // Never config.rpcUrls[0]: the server may use a keyed provider URL. This one is for browsers.
+    rpcUrl: process.env.PUBLIC_RPC_URL?.trim() || "https://ethereum-sepolia-rpc.publicnode.com",
     chat: config.chat,
     faucet: { dripWei: config.faucet.dripWei.toString(), powBits: config.faucet.powBits, perDay: config.faucet.perDay },
   };
 }
+
+let healthCache: { at: number; p: Promise<Health> } | null = null;
 
 export function routes(r: Router): void {
   // Before anything else, so every handler can ask who is calling.
@@ -77,7 +84,13 @@ export function routes(r: Router): void {
 
   // 503 when the chain or the database is unreachable, so a host's own health check sees it.
   r.get("/health", async () => {
-    const h = await health();
+    // Reused for 5 s: an open endpoint that does two RPC reads per hit is an RPC-quota drain.
+    if (!healthCache || Date.now() - healthCache.at > 5_000) {
+      const p = health();
+      healthCache = { at: Date.now(), p };
+      p.catch(() => (healthCache = null));
+    }
+    const h = await healthCache.p;
     return new Raw(JSON.stringify(h, null, 2), "application/json; charset=utf-8", h.ok ? 200 : 503);
   });
 
@@ -91,6 +104,7 @@ export function routes(r: Router): void {
   lobbyRoutes(r); // 3.5
   botRoutes(r); // 6
   leaderboardRoutes(r); // 6.6
+  cardRoutes(r); // Moon Card share image
 
   // The socket side of 2.5. Registered here rather than in main.ts so that anything building a
   // router -- including every smoke test -- gets the same handlers the live server has, instead of

@@ -111,7 +111,9 @@ export function registerChatHandlers(): void {
         expiresAt: Number(data.expiresAt),
         signature: String(data.signature ?? ""),
       });
-      c.seat = out.seat;
+      // Never c.seat = out.seat: a grant's signature travels with every line it signed, so anyone can
+      // copy it, and taking it as proof of the seat let a copier listen in on that seat's whispers.
+      // A socket proves its seat by a fresh `hear` signature, or by a freshly signed line.
       sendTo(c, "chat_key", out);
     } catch (e) {
       fail(c, e);

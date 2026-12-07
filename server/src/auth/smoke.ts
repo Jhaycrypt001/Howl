@@ -138,6 +138,8 @@ async function main(): Promise<void> {
   check("the challenge method is S256", authorize.searchParams.get("code_challenge_method") === "S256");
   const state = authorize.searchParams.get("state") ?? "";
   const challenge = authorize.searchParams.get("code_challenge") ?? "";
+  const stateCookie = (login.headers.get("set-cookie") ?? "").split(";")[0]!;
+  check("the state is pinned to this browser in a cookie", stateCookie === `howl_oauth=${state}`, stateCookie);
   check("it carries a state and a challenge", state.length >= 24 && challenge.length >= 32);
 
   // The verifier stays server-side. Prove the challenge really is S256 over the stored one.
@@ -174,7 +176,11 @@ async function main(): Promise<void> {
   const cancelled = await fetch(`${base}/auth/x/callback?error=access_denied&state=${state}`, { redirect: "manual" });
   check("pressing Cancel on X gives a readable page", cancelled.status === 400 && (await cancelled.text()).includes("didn't approve"));
 
-  const cb = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state)}&code=test-auth-code`, { redirect: "manual" });
+  // A callback opened in a browser that didn't start the login: someone else's link (login CSRF).
+  const csrf = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state)}&code=test-auth-code`, { redirect: "manual" });
+  check("a callback without this browser's state cookie is refused", csrf.status === 400 && !(csrf.headers.get("set-cookie") ?? "").includes("howl_session="), `status ${csrf.status}`);
+
+  const cb = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state)}&code=test-auth-code`, { redirect: "manual", headers: { cookie: stateCookie } });
   check("the callback redirects on success", cb.status === 302, `status ${cb.status}`);
   check("and to the ?to we asked for", cb.headers.get("location") === "/tables/3", cb.headers.get("location") ?? "");
 
@@ -197,7 +203,7 @@ async function main(): Promise<void> {
   const cookie = setCookieHeader.split(";")[0]!;
 
   // Replaying the same callback must fail: the state was consumed.
-  const replay = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state)}&code=test-auth-code`, { redirect: "manual" });
+  const replay = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state)}&code=test-auth-code`, { redirect: "manual", headers: { cookie: stateCookie } });
   check("a replayed callback is refused", replay.status === 400, `status ${replay.status}`);
 
   // ── The session ──────────────────────────────────────────────────────────
@@ -234,7 +240,7 @@ async function main(): Promise<void> {
   // `?to`, which is the path a player takes when they click Log in from the home page.
   const second = await fetch(`${base}/auth/x/login`, { redirect: "manual" });
   const state2 = new URL(second.headers.get("location")!).searchParams.get("state")!;
-  const cb2 = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state2)}&code=second-code`, { redirect: "manual" });
+  const cb2 = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state2)}&code=second-code`, { redirect: "manual", headers: { cookie: (second.headers.get("set-cookie") ?? "").split(";")[0]! } });
   // Found live on the first real login: this once redirected to HOWL_WEB_ORIGIN, a different
   // origin with nothing listening, so the player landed on a refused connection holding a cookie.
   // The game is now served from this same origin (web.ts), so with no `?to` the callback sends
@@ -251,7 +257,7 @@ async function main(): Promise<void> {
   FAKE_USER.name = hostileName;
   const third = await fetch(`${base}/auth/x/login`, { redirect: "manual" });
   const state3 = new URL(third.headers.get("location")!).searchParams.get("state")!;
-  const cb3 = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state3)}&code=third-code`, { redirect: "manual" });
+  const cb3 = await fetch(`${base}/auth/x/callback?state=${encodeURIComponent(state3)}&code=third-code`, { redirect: "manual", headers: { cookie: (third.headers.get("set-cookie") ?? "").split(";")[0]! } });
   const cb3Body = await cb3.text();
   const cookie3 = (cb3.headers.get("set-cookie") ?? "").split(";")[0]!;
   const me3 = await fetch(`${base}/auth/me`, { headers: { cookie: cookie3 } });

@@ -3,10 +3,11 @@
 // Step 2.1 wires up the upgrade, the per-socket lifecycle and the heartbeat. Step 2.5 adds the
 // signed-message checks on top: every message carries the seat's signature, the relay proves the
 // signer holds that seat on chain, and browsers re-check each signature themselves.
-import type { Server } from "node:http";
+import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
 import type { WebSocket, WebSocketServer } from "ws";
 import { log } from "../log.ts";
+import { allowedOrigin, clientIp } from "../http.ts";
 
 const logw = log.child("relay");
 
@@ -21,9 +22,33 @@ export interface Client {
   alive: boolean;
   lastMsgAt: number;
   openedAt: number;
+  /** Token bucket for the message rate limit. */
+  tokens?: number;
+  refilledAt?: number;
+  dropped?: number;
+}
+
+function allow(c: Client): boolean {
+  const t = Date.now();
+  c.tokens = Math.min(BURST, (c.tokens ?? BURST) + ((t - (c.refilledAt ?? t)) / 1000) * RATE);
+  c.refilledAt = t;
+  if (c.tokens < 1) return false;
+  c.tokens -= 1;
+  return true;
 }
 
 const clients = new Set<Client>();
+
+/** Sockets per address. Generous, because a school or a phone carrier puts many players behind one
+ *  IP; the point is that one machine can't hold thousands open. */
+const MAX_SOCKETS_PER_IP = 40;
+const perIp = new Map<string, number>();
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+/** Messages per socket: a bucket of BURST that refills at RATE a second. Presence is 5 a second
+ *  and chat is one per 2 s, so a real tab never gets near it; a script flooding hear or history does. */
+const BURST = 60;
+const RATE = 20;
 
 /** Everyone currently watching one table. */
 export function watchers(tableId: number): Client[] {
@@ -76,12 +101,36 @@ export function attachRelay(server: Server, wss: WebSocketServer): void {
       socket.destroy();
       return;
     }
+    // A browser always sends Origin. Without this check any site could open a socket with the
+    // player's cookie riding along (cross-site WebSocket hijacking). No Origin = not a browser
+    // (a smoke, a bot), which can't borrow anyone's cookie anyway.
+    const origin = req.headers.origin;
+    if (origin && !allowedOrigin(origin)) {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      return;
+    }
+    const ip = clientIp(req);
+    // Loopback is this machine: the smokes and a local playtest open 60+ sockets on purpose.
+    if (!LOOPBACK.has(ip) && (perIp.get(ip) ?? 0) >= MAX_SOCKETS_PER_IP) {
+      socket.end("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
+      return;
+    }
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
   });
 
-  wss.on("connection", (ws: WebSocket, req?: { headers?: { cookie?: string } }) => {
+  wss.on("connection", (ws: WebSocket, req?: IncomingMessage) => {
     const c: Client = { ws, tableId: null, seat: null, xId: null, alive: true, lastMsgAt: 0, openedAt: Date.now() };
     clients.add(c);
+    const ip = req ? clientIp(req) : "local";
+    perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
+    let counted = true;
+    const uncount = () => {
+      if (!counted) return;
+      counted = false;
+      const left = (perIp.get(ip) ?? 1) - 1;
+      if (left > 0) perIp.set(ip, left);
+      else perIp.delete(ip);
+    };
     // The cookie is read once, here. A socket lives for hours, so re-reading it per message would
     // mean a logout never took effect on an open tab -- and reading it once means a message can
     // never be attributed to a session the socket didn't open with.
@@ -94,6 +143,14 @@ export function attachRelay(server: Server, wss: WebSocketServer): void {
     });
 
     ws.on("message", (raw) => {
+      if (!allow(c)) {
+        c.dropped = (c.dropped ?? 0) + 1;
+        if (c.dropped === 1) sendTo(c, "error", { code: "slow_down", message: "Too many messages at once. Some were dropped." });
+        // Still flooding long after being told: this isn't a tab, it's a script.
+        if (c.dropped > 2_000) ws.terminate();
+        return;
+      }
+      c.dropped = 0;
       void (async () => {
         let parsed: Record<string, unknown>;
         try {
@@ -113,13 +170,16 @@ export function attachRelay(server: Server, wss: WebSocketServer): void {
         } catch (e) {
           const message = e instanceof Error ? e.message : String(e);
           logw.warn(`handler ${kind} failed`, { message });
-          sendTo(c, "error", { code: "failed", message });
+          // Errors meant for the player are sent by the handler itself; anything thrown this far is
+          // ours (an RPC or SQL message), so the socket gets a plain line, never the raw text.
+          sendTo(c, "error", { code: "failed", message: "That didn't work on our side. Try again in a moment." });
         }
       })();
     });
 
     ws.on("close", () => {
       clients.delete(c);
+      uncount();
       for (const fn of closers) {
         try {
           fn(c);

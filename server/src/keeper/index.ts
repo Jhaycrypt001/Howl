@@ -12,6 +12,7 @@ import { config } from "../config.ts";
 import { all, now, run, tx } from "../db.ts";
 import { keeper, msgOf, readHowl, short, sleep } from "../chain.ts";
 import { log } from "../log.ts";
+import { ensureFullMoon, FULL_MOON } from "./schedule.ts";
 
 const logk = log.child("keeper");
 
@@ -178,6 +179,12 @@ async function act(live: { id: number; info: TableInfo }[]): Promise<void> {
 export async function startKeeper(): Promise<() => Promise<void>> {
   const who = keeper();
   logk.info("keeper wallet", { address: short(who.address) });
+  try {
+    ensureFullMoon();
+    if (FULL_MOON.on) logk.info(`Full Moon: daily at ${FULL_MOON.atUtc} UTC, bots fill after ${FULL_MOON.holdSecs}s`);
+  } catch (e) {
+    logk.error("could not put the Full Moon on the schedule", { err: msgOf(e) });
+  }
 
   let stopped = false;
   // Lets a shutdown cut the wait between ticks short, instead of making the operator sit through

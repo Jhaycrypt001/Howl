@@ -31,6 +31,7 @@ import { HttpError } from "../http.ts";
 import { log } from "../log.ts";
 import { cacheTable, type TableInfo } from "../keeper/index.ts";
 import { createTable } from "../keeper/tables.ts";
+import { FULL_MOON, fullMoonView } from "../keeper/schedule.ts";
 import type { Session } from "../auth/x.ts";
 import { botFace } from "@howl/shared/bots.ts";
 import { tableBots } from "../bots/requests.ts";
@@ -54,9 +55,10 @@ interface CacheRow {
   created_at: number;
   dealt_at: number;
   night_end: number;
+  scheduled: number;
 }
 
-const COLS = "id, name, phase, moon_secs, verified, bots_fill, taken, confirmed, created_at, dealt_at, night_end";
+const COLS = "id, name, phase, moon_secs, verified, bots_fill, taken, confirmed, created_at, dealt_at, night_end, scheduled";
 
 /** The private tables' ids and codes, and which tables an account opened or holds a pass at. */
 function privateCodes(): Map<number, string> {
@@ -103,6 +105,8 @@ function toLobby(r: CacheRow, code: string | null, mine: boolean, showCode = min
     // someone who has just shown it.
     ...(code !== null && showCode ? { code } : {}),
     mine,
+    fullMoon: r.scheduled === 1,
+    botsAt: r.scheduled === 1 ? r.created_at + FULL_MOON.holdSecs : 0,
   };
 }
 
@@ -125,7 +129,7 @@ export function listTables(session: Session | null): TablesList {
 
   // A table past its fill deadline is waiting to be cancelled, not to be joined.
   const open = all<CacheRow>(
-    `SELECT ${COLS} FROM tables WHERE phase = ? AND created_at > ? ORDER BY taken DESC, id DESC LIMIT 60`,
+    `SELECT ${COLS} FROM tables WHERE phase = ? AND created_at > ? ORDER BY scheduled DESC, taken DESC, id DESC LIMIT 60`,
     FILLING,
     t - FILL_TIMEOUT_SECS,
   )
@@ -158,7 +162,7 @@ export function listTables(session: Session | null): TablesList {
   }
 
   const total = Number(one<{ n: number | null }>("SELECT MAX(id) AS n FROM tables")?.n ?? 0);
-  return { at: t, open, live, mine, total };
+  return { at: t, open, live, mine, total, fullMoon: fullMoonView(t) };
 }
 
 /* ========================================================================================
@@ -188,17 +192,23 @@ export interface ChainView {
  *  people watching one table shouldn't make ten times the RPC calls. */
 const views = new Map<number, Promise<ChainView>>();
 
+/** How far past the head a caller's "at least this block" may point. A stake lands a block or two
+ *  ahead of a lagging node; a number far beyond that is made up, and would skip the cache and send
+ *  every request to the RPC for a block that doesn't exist yet. */
+const AT_LEAST_SLACK = 32n;
+
 export async function readChain(id: number, atLeast: bigint): Promise<ChainView> {
   const cached = views.get(id);
   if (cached) {
     const v = await cached.catch(() => null);
+    if (v && atLeast > v.block + AT_LEAST_SLACK) atLeast = 0n;
     if (v && Date.now() - v.at < 2_000 && v.block >= atLeast) return v;
   }
   const p = (async () => {
     // Both reads at one block, so the seat grid and the table's counts can't disagree. A caller
     // who has just staked says which block it landed in, and the read is never older than that.
     const latest = await pub().getBlockNumber();
-    const block = latest > atLeast ? latest : atLeast;
+    const block = latest > atLeast || atLeast > latest + AT_LEAST_SLACK ? latest : atLeast;
     const [info, seats] = await Promise.all([
       readHowl<TableInfo>("tableInfo", [BigInt(id)], block),
       readHowl<readonly SeatRow[]>("seatsOf", [BigInt(id)], block),
@@ -216,8 +226,19 @@ export async function readChain(id: number, atLeast: bigint): Promise<ChainView>
 /** Whether a table id exists, from the cache first and the chain if the cache hasn't seen it. */
 export async function exists(id: number): Promise<boolean> {
   if (one("SELECT id FROM tables WHERE id = ?", id)) return true;
-  const count = await readHowl<bigint>("tableCount");
-  return BigInt(id) <= count;
+  return BigInt(id) <= (await tableCountCached());
+}
+
+/** tableCount, reused for 5 s: asking about made-up table ids must not cost one RPC call each. */
+let countCache: { at: number; p: Promise<bigint> } | null = null;
+function tableCountCached(): Promise<bigint> {
+  if (countCache && Date.now() - countCache.at < 5_000) return countCache.p;
+  const p = readHowl<bigint>("tableCount");
+  countCache = { at: Date.now(), p };
+  p.catch(() => {
+    if (countCache?.p === p) countCache = null;
+  });
+  return p;
 }
 
 /** The X handle behind each seated wallet, when exactly one account holds a pass for it here. */

@@ -788,8 +788,7 @@ function heardBy(heard: number): string {
 
 /** 5b.5 The Night's chat on the reveal: every line out, whispers marked with who heard them. Read
  *  only, and every line still checked in this browser. It feeds the 3D square's chat as well. */
-export function NightSaid({ t, seats, skew, me }: { t: LobbyTable; seats: SeatView[]; skew: number; me: number | null }) {
-  const chat = useChat({ tableId: t.id, seats, skew, me: null, hushed: false });
+export function NightSaid({ chat, seats, me }: { chat: Chat; seats: SeatView[]; me: number | null }) {
   useChatStage(chat, seats, false, me);
   const { lines, link } = chat;
   const ok = lines.filter((l) => l.check === "ok").length;

@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS faucet_drips (
 );
 CREATE INDEX IF NOT EXISTS faucet_by_day ON faucet_drips(day);
 CREATE INDEX IF NOT EXISTS faucet_by_account ON faucet_drips(x_id, day);
+CREATE INDEX IF NOT EXISTS faucet_by_addr ON faucet_drips(to_addr, day);
 
 -- A proof-of-work challenge the faucet handed out. One use only.
 CREATE TABLE IF NOT EXISTS faucet_challenges (
@@ -108,6 +109,7 @@ CREATE TABLE IF NOT EXISTS messages (
   heard      INTEGER NOT NULL DEFAULT 65535
 );
 CREATE INDEX IF NOT EXISTS messages_table ON messages(table_id, id);
+CREATE INDEX IF NOT EXISTS messages_nonce ON messages(table_id, seat, nonce);
 
 CREATE TABLE IF NOT EXISTS mutes (
   x_id       TEXT NOT NULL,

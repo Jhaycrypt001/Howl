@@ -5,6 +5,7 @@
 // `beginReveal`), the points those scored, and what `settle` wrote each seat. None of it is taken
 // on trust: this browser re-scores every accusation by the contract's rule and checks it against
 // what the KMS opened and what the contract paid, and says so, mismatch and all.
+import { useState } from "react";
 import type { Hex } from "viem";
 import { HOWL_ADDRESS } from "@howl/shared/addresses.ts";
 import type { LobbyTable, SeatView, TableDetail } from "@howl/shared/lobby.ts";
@@ -18,6 +19,8 @@ import { AddrMark, XLogo } from "./parts.tsx";
 import { VillagerIcon, WolfIcon } from "./role.tsx";
 import { useRevealStage } from "../scene/feed.ts";
 import { NightSaid } from "./room.tsx";
+import { UnmaskReplay } from "./replay.tsx";
+import { useChat } from "../lib/chat.ts";
 import type { RevealLook } from "../scene/stage.ts";
 
 type GoTo = (r: Route, how?: "push" | "replace") => void;
@@ -38,6 +41,9 @@ export function RevealView({ t, detail, wallet, goTo, skew }: { t: LobbyTable; d
   const settled = t.phase === "Settled";
   const allPaid = settled && seats.every((s) => !owes(s) || s.paid);
   const { state, retry } = useReveal(t.id, allPaid);
+  // One link to the table's chat, shared by the replay and "What was said". Opened before the early
+  // return below so the hook order never changes.
+  const chat = useChat({ tableId: t.id, seats, skew, me: null, hushed: false });
 
   // Your seat: the connected wallet's, or else the one your X account holds a pass for.
   const me = wallet.status === "connected" ? wallet.address.toLowerCase() : null;
@@ -103,10 +109,12 @@ export function RevealView({ t, detail, wallet, goTo, skew }: { t: LobbyTable; d
           </article>
       )}
       <Pot v={v} />
+      {mine && <MoonCardShare t={t} r={r} v={v} s={mine} take={takes[mine.seat] ?? 0n} />}
       <Hunt r={r} v={v} seats={seats} takes={takes} settled={settled} mine={mine?.seat ?? null} />
+      <UnmaskReplay r={r} v={v} seats={seats} chat={chat} me={mine?.seat ?? null} />
       <Checked r={r} v={v} settled={settled} />
       <OnChain txs={state.txs} seats={seats} settled={settled} allPaid={allPaid} />
-      <NightSaid t={t} seats={seats} skew={skew} me={mine?.seat ?? null} />
+      <NightSaid chat={chat} seats={seats} me={mine?.seat ?? null} />
     </div>
   );
 }
@@ -181,7 +189,7 @@ function Wolves({ r, seats, settled, allPaid }: { r: Reveal; seats: SeatView[]; 
  * ======================================================================================== */
 
 function YourNight(o: { t: LobbyTable; r: Reveal; v: Verdict; s: SeatView; take: bigint; settled: boolean; txs: RevealTx[]; play: () => void }) {
-  const { t, r, v, s, take, settled, txs, play } = o;
+  const { r, v, s, take, settled, txs, play } = o;
   const wolf = s.seat === r.wolves[0] || s.seat === r.wolves[1];
   const partner = s.seat === r.wolves[0] ? r.wolves[1] : r.wolves[0];
   const finds = v.scored.finds[s.seat] ?? [];
@@ -189,16 +197,6 @@ function YourNight(o: { t: LobbyTable; r: Reveal; v: Verdict; s: SeatView; take:
   const fooled = VILLAGERS - (s.seat === r.wolves[0] ? r.found[0] : r.found[1]);
   const net = take - STAKE;
   const payTx = paidBy(txs, s.seat);
-
-  const story = wolf
-    ? `I was a wolf at Howl table #${t.id}. ${fooled} of ${VILLAGERS} villagers never found me, and I took ${formatCusdt(take)} cUSDT.`
-    : foundAny === 2
-      ? `I found both wolves at Howl table #${t.id} and took ${formatCusdt(take)} cUSDT.`
-      : foundAny === 1
-        ? `I found one of the two wolves at Howl table #${t.id} and took ${formatCusdt(take)} cUSDT.`
-        : `The wolves fooled me at Howl table #${t.id}.`;
-  const text = `${story} Every card and every accusation stayed encrypted until the reveal.`;
-  const share = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${location.origin}/play/table/${t.id}`)}`;
 
   return (
     <article className="g-card v-you">
@@ -250,7 +248,77 @@ function YourNight(o: { t: LobbyTable; r: Reveal; v: Verdict; s: SeatView; take:
       </p>
       <div className="v-acts">
         <button type="button" className="btn btn-play" onClick={play}>Back to the Hollow</button>
-        <a className="btn btn-line" href={share} target="_blank" rel="noreferrer"><XLogo /> Share on X</a>
+        <button type="button" className="btn btn-line" onClick={() => document.getElementById("moon-card")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <XLogo /> Share your Moon Card
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/* ========================================================================================
+ * Your Moon Card: the night as a picture for X, spoiler-free
+ * ======================================================================================== */
+
+/** cUSDT to two places, rounded down: the same figure the card's picture prints. */
+function money2(units: bigint): string {
+  const neg = units < 0n;
+  const a = neg ? -units : units;
+  const cents = (a * 100n) / 1_000_000n;
+  return `${neg ? "−" : ""}${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
+}
+
+/** The grid a Moon Card post carries, Wordle-style: how each accusation went, never whom it named. */
+function moonGrid(f: Find[], r: Reveal, wolf: boolean, fooled: number): string {
+  if (wolf) return "🔴".repeat(fooled) + "⚫".repeat(VILLAGERS - fooled);
+  return f
+    .map((x) => (x.target === null ? "➖" : x.found ? "🟨" : x.target === r.wolves[0] || x.target === r.wolves[1] ? "🟧" : "⬛"))
+    .join("");
+}
+
+function MoonCardShare({ t, r, v, s, take }: { t: LobbyTable; r: Reveal; v: Verdict; s: SeatView; take: bigint }) {
+  const [broken, setBroken] = useState(false);
+  const wolf = s.seat === r.wolves[0] || s.seat === r.wolves[1];
+  const finds = v.scored.finds[s.seat] ?? [];
+  const found = finds.filter((f) => f.found !== null).length;
+  const fooled = VILLAGERS - (s.seat === r.wolves[0] ? r.found[0] : r.found[1]);
+  const d = take - STAKE;
+  const verdict = wolf
+    ? fooled === 0 ? "Every villager found me" : `${fooled} of ${VILLAGERS} never found me`
+    : found === 2 ? "I found both wolves" : found === 1 ? "I found one of two wolves" : "The wolves fooled me";
+  const text = [
+    `Howl table #${t.id} · ${wolf ? "wolf" : "villager"}`,
+    `${moonGrid(finds, r, wolf, fooled)} ${verdict}`,
+    `${d > 0n ? "+" : ""}${money2(d)} cUSDT`,
+    "",
+    "Nobody could see the cards, not even the house. Every one stayed encrypted until the reveal.",
+  ].join("\n");
+  const page = `${location.origin}/play/table/${t.id}?card=${s.seat + 1}`;
+  const share = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(page)}`;
+  const img = `/cards/${t.id}/${s.seat + 1}.png`;
+  return (
+    <article className="g-card v-mooncard" id="moon-card">
+      <div className="v-mc-pic">
+        {broken ? (
+          <p className="g-warn" role="alert">The card's picture didn't load. The post still works: it carries the grid below.</p>
+        ) : (
+          <img src={img} width={1200} height={630} alt={`Moon Card for table #${t.id}: ${verdict}, ${money2(d)} cUSDT`} onError={() => setBroken(true)} />
+        )}
+      </div>
+      <div className="v-mc-side">
+        <h2>Your Moon Card</h2>
+        <p>
+          Spoiler-free, like a Wordle grid: it shows how each of your accusations went, never whom you named, your seat, or who the wolves were.
+          The link opens this reveal, so anyone can check it against the chain.
+        </p>
+        <pre className="v-mc-post">{text}</pre>
+        <div className="v-acts">
+          <a className="btn btn-play" href={share} target="_blank" rel="noreferrer"><XLogo /> Post on X</a>
+          {!broken && <a className="btn btn-line" href={img} download={`howl-table-${t.id}-moon-card.png`}>Save image</a>}
+        </div>
+        {/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && (
+          <p className="g-fine">This is a local copy, which X can't reach: a post from here carries the grid, and the picture shows once Howl is on a public address.</p>
+        )}
       </div>
     </article>
   );

@@ -23,7 +23,9 @@ async function boot(): Promise<void> {
   router.otherwise(serveWeb);
 
   const server = createServer((req, res) => void router.handle(req, res));
-  const wss = new WebSocketServer({ noServer: true });
+  // 16 KB a frame: the biggest real message (a chat line, a history ask, a seat proof) is under 2 KB.
+  // The ws default is 100 MB, which a few sockets could use to exhaust memory.
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
   attachRelay(server, wss);
 
   const sweeper = setInterval(sweep, 60_000);

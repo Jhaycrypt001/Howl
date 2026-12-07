@@ -38,6 +38,7 @@ import { silence, stopDirector, suspectOf, voice, voicedTables } from "./directo
 import { geminiStatus } from "./gemini.ts";
 import { BOT_LIMITS, openRequests, requestOf, setBotsOff, tableBots, type RequestRow } from "./requests.ts";
 import { walkBots } from "../night/index.ts";
+import { FULL_MOON } from "../keeper/schedule.ts";
 
 const logb = log.child("bots");
 
@@ -96,21 +97,28 @@ export async function requestBots(session: Session, tableId: number): Promise<Re
   const existing = requestOf(tableId);
   if (existing && (existing.status === "queued" || existing.status === "filling" || existing.status === "playing")) return tableBots(tableId);
 
-  const info = await syncTable(tableId);
-  if (phaseName(info.phase) !== "Filling") throw new HttpError(409, `Table ${tableId} isn't filling any more.`, "not_filling");
-  if (!info.botsFill) throw new HttpError(409, `Table ${tableId} was opened without bots. Its seats are for people only.`, "no_bots_here");
-  if (info.taken >= SEATS) throw new HttpError(409, `Table ${tableId} is already full.`, "table_full");
-
-  // Only someone sitting here may call the bots in: they're the one about to play against them.
-  const pass = one<{ player: Hex }>("SELECT player FROM seat_passes WHERE table_id = ? AND x_id = ? AND revoked = 0", tableId, session.xId);
-  const [seated] = pass ? await readHowl<[boolean, number]>("seatOf", [BigInt(tableId), pass.player]) : [false];
-  if (!seated) throw new HttpError(403, "Take your seat first, then you can call the bots in.", "not_seated");
-
+  // The free database checks first, so a refused caller never costs an RPC read.
   const dayStart = Math.floor(Date.parse(`${utcDay()}T00:00:00Z`) / 1000);
   const mine = one<{ n: number }>("SELECT COUNT(*) AS n FROM bot_requests WHERE x_id = ? AND created_at >= ?", session.xId, dayStart);
   if (Number(mine?.n ?? 0) >= BOT_LIMITS.perAccountPerDay) {
     throw new HttpError(429, `You've called the bots ${BOT_LIMITS.perAccountPerDay} times today. It resets at midnight UTC.`, "bots_daily_limit");
   }
+  const pass = one<{ player: Hex }>("SELECT player FROM seat_passes WHERE table_id = ? AND x_id = ? AND revoked = 0", tableId, session.xId);
+  if (!pass) throw new HttpError(403, "Take your seat first, then you can call the bots in.", "not_seated");
+
+  const info = await syncTable(tableId);
+  if (phaseName(info.phase) !== "Filling") throw new HttpError(409, `Table ${tableId} isn't filling any more.`, "not_filling");
+  if (!info.botsFill) throw new HttpError(409, `Table ${tableId} was opened without bots. Its seats are for people only.`, "no_bots_here");
+  if (info.taken >= SEATS) throw new HttpError(409, `Table ${tableId} is already full.`, "table_full");
+  const fm = one<{ created_at: number }>("SELECT created_at FROM tables WHERE id = ? AND scheduled = 1", tableId);
+  if (fm && now() < fm.created_at + FULL_MOON.holdSecs) {
+    const left = Math.max(1, Math.ceil((fm.created_at + FULL_MOON.holdSecs - now()) / 60));
+    throw new HttpError(409, `The Full Moon's seats are held for people for ${left} more min. The bots fill what's left after that, on their own.`, "full_moon_hold");
+  }
+
+  // Only someone sitting here may call the bots in: they're the one about to play against them.
+  const [seated] = await readHowl<[boolean, number]>("seatOf", [BigInt(tableId), pass.player]);
+  if (!seated) throw new HttpError(403, "Take your seat first, then you can call the bots in.", "not_seated");
 
   const t = now();
   run(
@@ -126,26 +134,41 @@ export async function requestBots(session: Session, tableId: number): Promise<Re
   return tableBots(tableId);
 }
 
-/** Bots-welcome tables with a player that have gained nobody for a while get bots on their own. */
+/** Bots-welcome tables with a player that have gained nobody for a while get bots on their own.
+ *
+ *  The Full Moon is different: its seats are held for people for FULL_MOON.holdSecs after it opens,
+ *  however still it sits, because gathering people at one time is the whole point of it. Once the
+ *  hold is up the bots fill it straight away, at the front of their queue, so it starts on time. */
 function autoRequests(): void {
-  if (!BOT_LIMITS.autoAfterSecs) return;
-  const rows = all<{ id: number; taken: number }>("SELECT id, taken FROM tables WHERE phase = 1 AND bots_fill = 1 AND taken > 0 AND taken < ?", SEATS);
+  const rows = all<{ id: number; taken: number; scheduled: number; created_at: number }>(
+    "SELECT id, taken, scheduled, created_at FROM tables WHERE phase = 1 AND bots_fill = 1 AND taken > 0 AND taken < ?",
+    SEATS,
+  );
   const t = now();
   const live = new Set(rows.map((r) => r.id));
   for (const id of stillSince.keys()) if (!live.has(id)) stillSince.delete(id);
   for (const r of rows) {
-    const s = stillSince.get(r.id);
-    if (!s || s.taken !== r.taken) {
-      stillSince.set(r.id, { taken: r.taken, since: t });
-      continue;
+    const fullMoon = r.scheduled === 1;
+    if (fullMoon) {
+      if (t < r.created_at + FULL_MOON.holdSecs) continue;
+    } else {
+      if (!BOT_LIMITS.autoAfterSecs) continue;
+      const s = stillSince.get(r.id);
+      if (!s || s.taken !== r.taken) {
+        stillSince.set(r.id, { taken: r.taken, since: t });
+        continue;
+      }
+      if (t - s.since < BOT_LIMITS.autoAfterSecs) continue;
     }
-    if (t - s.since < BOT_LIMITS.autoAfterSecs) continue;
     if (requestOf(r.id)) continue;
     // A human must be sitting here: never fill a table nobody is waiting at.
     const human = one("SELECT id FROM seat_passes WHERE table_id = ? AND is_bot = 0 AND revoked = 0 LIMIT 1", r.id);
     if (!human) continue;
-    run("INSERT OR IGNORE INTO bot_requests (table_id, x_id, auto, status, note, created_at, updated_at) VALUES (?,'auto',1,'queued',NULL,?,?)", r.id, t, t);
-    logb.info(`table ${r.id} sat still for ${t - s.since}s with ${r.taken} seated; calling the bots`);
+    // The queue runs in created_at order: the Full Moon's request dates from when it opened, ahead
+    // of anything asked for since.
+    const at = fullMoon ? r.created_at : t;
+    run("INSERT OR IGNORE INTO bot_requests (table_id, x_id, auto, status, note, created_at, updated_at) VALUES (?,'auto',1,'queued',NULL,?,?)", r.id, at, t);
+    logb.info(fullMoon ? `the Full Moon (table ${r.id}) is past its hold with ${r.taken} seated; calling the bots` : `table ${r.id} sat still with ${r.taken} seated; calling the bots`);
   }
 }
 
@@ -177,7 +200,8 @@ export async function tick(): Promise<void> {
       busy.add(r.table_id);
       void pass(r)
         .catch((e) => {
-          lastError = msgOf(e);
+          // Served by /bots/status, so no URLs: an RPC error names its endpoint, key and all.
+          lastError = msgOf(e).replace(/https?:\/\/\S+/g, "<url>").slice(0, 300);
           logb.warn(`bots at table ${r.table_id}`, { err: lastError });
         })
         .finally(() => busy.delete(r.table_id));

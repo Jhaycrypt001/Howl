@@ -100,11 +100,17 @@ function page(title: string, body: string, status = 200): Raw {
   return new Raw(html, "text/html; charset=utf-8", status);
 }
 
+/** Holds the OAuth state between /auth/x/login and the callback. Lax, so X's redirect back carries it. */
+const STATE_COOKIE = "howl_oauth";
+
 export function authRoutes(r: Router): void {
   // Step 1. Sends the player to X. `?to=/tables/3` comes back after the login.
   r.get("/auth/x/login", (ctx) => {
     const to = safeRedirect(ctx.url.searchParams.get("to"));
-    const { url } = begin(to);
+    const { url, state } = begin(to);
+    // The state is also pinned to this browser. Without it, someone could finish a login with
+    // THEIR X account and send you the callback link, and you'd be playing as them (login CSRF).
+    setCookie(ctx.res, STATE_COOKIE, state, 600);
     return new Redirect(url);
   });
 
@@ -126,9 +132,14 @@ export function authRoutes(r: Router): void {
     if (!state || !code) {
       return page("That link is incomplete", `<p>X didn't send a login code.</p><p><a href="/auth/x/login?to=%2Fplay">Try again</a> · <a href="/play">Back to the game</a></p>`, 400);
     }
+    if (cookies(ctx.req)[STATE_COOKIE] !== state) {
+      loga.warn("callback state isn't this browser's", { has: Boolean(cookies(ctx.req)[STATE_COOKIE]) });
+      return page("Login failed", `<p>That login was started in a different browser, or it expired. Start again here.</p><p><a href="/auth/x/login?to=%2Fplay">Try again</a> · <a href="/play">Back to the game</a></p>`, 400);
+    }
     try {
       const { cookie, redirectTo } = await complete(state, code);
       setCookie(ctx.res, SESSION_COOKIE, cookie, SESSION_TTL_SECS);
+      clearCookie(ctx.res, STATE_COOKIE);
       // Only ever to a path on this server, never to another origin. The web app is served from
       // this same origin (web.ts), so "/play" is the game; `?to=` was checked by safeRedirect.
       return new Redirect(redirectTo ?? "/play");

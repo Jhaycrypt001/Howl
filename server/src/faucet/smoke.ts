@@ -26,6 +26,8 @@ function check(name: string, ok: boolean, detail = ""): void {
 const PORT = 8793;
 const WALLET = "0x3333333333333333333333333333333333333333";
 const RICH = "0x4444444444444444444444444444444444444444";
+// One wallet per account below: the faucet also caps drips per wallet, so sharing WALLET would trip it.
+const W = (n: number) => `0x${String(n).repeat(40)}`;
 
 async function main(): Promise<void> {
   process.env.HOWL_PORT = String(PORT);
@@ -172,15 +174,31 @@ async function main(): Promise<void> {
   check("the other four are refused as already claimed", refusedAsClaimed === 4, `${refusedAsClaimed} refused`);
   check("only one row counts against the day", Number(one<{ n: number }>("SELECT COUNT(*) AS n FROM faucet_drips WHERE x_id = ? AND status IN ('pending','sent')", bob.xId)?.n) === 1);
 
+  // Another account pointing at the wallet Bob just filled: the per-wallet cap.
+  const second = burstFor(alice, 1)[0]!;
+  await refuses("a second account can't drip the same wallet on the same day", () => drip(alice, { to: WALLET, ...second }), "address_claimed");
+
+  // A loop asking for challenges and never solving them hits a ceiling.
+  const hoarder = mk("1008", "hoarder");
+  const hoarded = Array.from({ length: 12 }, () => {
+    try {
+      challengeFor(hoarder);
+      return "ok";
+    } catch (e) {
+      return (e as { code?: string }).code;
+    }
+  });
+  check("one account can hold only 8 open challenges", hoarded.filter((x) => x === "ok").length === 8 && hoarded.filter((x) => x === "too_many_challenges").length === 4, hoarded.join(","));
+
   // Different accounts, simultaneously, against a budget of exactly 3 drips. Bob already took one.
   const carolP = burstFor(carol, 1)[0]!;
   const daveP = burstFor(dave, 1)[0]!;
   const eve = mk("1005", "eve");
   const eveP = burstFor(eve, 1)[0]!;
   const three = await Promise.allSettled([
-    drip(carol, { to: WALLET, ...carolP }),
-    drip(dave, { to: WALLET, ...daveP }),
-    drip(eve, { to: WALLET, ...eveP }),
+    drip(carol, { to: W(5), ...carolP }),
+    drip(dave, { to: W(6), ...daveP }),
+    drip(eve, { to: W(7), ...eveP }),
   ]);
   const sent3 = three.filter((r) => r.status === "fulfilled" && (r.value as { sent: boolean }).sent).length;
   const budgetRefusals = three.filter((r) => r.status === "rejected" && (r.reason as { code?: string }).code === "budget_spent").length;
@@ -199,7 +217,7 @@ async function main(): Promise<void> {
     const frank = mk("1006", "frank");
     const p = burstFor(frank, 1)[0]!;
     try {
-      await drip(frank, { to: WALLET, ...p });
+      await drip(frank, { to: W(8), ...p });
       return false;
     } catch (e) {
       return (e as { code?: string }).code === "budget_spent";

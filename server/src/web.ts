@@ -14,17 +14,19 @@
 // path still answers with a JSON 404 rather than the app's index.html. And only the app's real
 // places get index.html: "/" and "/play/...". A made-up path is a 404, never the landing page
 // pretending the address worked.
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { request, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "./config.ts";
 import { log } from "./log.ts";
+import { cardOf, headline, money } from "./cards/index.ts";
+import { STAKE } from "@howl/shared/rules.ts";
 
 const logw = log.child("web");
 
 /** Paths that belong to the API. Anything under these is never the app. */
-const API = ["/auth", "/tables", "/join", "/faucet", "/mutes", "/reports", "/health", "/config", "/ws"];
+const API = ["/auth", "/tables", "/join", "/faucet", "/mutes", "/reports", "/health", "/config", "/ws", "/cards"];
 
 export const isApiPath = (path: string): boolean =>
   API.some((p) => path === p || path.startsWith(`${p}/`));
@@ -135,7 +137,67 @@ function serveDist(req: IncomingMessage, res: ServerResponse, url: URL): void {
       .end("The web app has not been built. Run: npm run build:web");
     return;
   }
-  send(req, res, index, TYPES[".html"]!, false);
+  const html = withMeta(index, url);
+  res.writeHead(200, {
+    ...BASE_HEADERS,
+    "content-type": TYPES[".html"]!,
+    "content-length": String(Buffer.byteLength(html)),
+    "cache-control": "no-cache",
+  });
+  res.end(req.method === "HEAD" ? undefined : html);
+}
+
+/* --- link previews ------------------------------------------------------------------------ */
+
+// What X, Discord and the rest show when someone posts a Howl link. Their crawlers don't run the
+// app, so the tags have to be in the HTML the server sends, with absolute URLs. A table link with
+// ?card=<seat> unfurls into that seat's Moon Card (cards/index.ts); every other page gets the village.
+
+let indexCache: { mtime: number; html: string } | null = null;
+
+function indexHtml(file: string): string {
+  const mtime = statSync(file).mtimeMs;
+  if (indexCache?.mtime !== mtime) indexCache = { mtime, html: readFileSync(file, "utf8") };
+  return indexCache.html;
+}
+
+const attr = (v: string): string => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function withMeta(file: string, url: URL): string {
+  const base = config.publicUrl.replace(/\/+$/, "");
+  let title = "Howl";
+  let description = "Fifteen seats. Two wolves. Nobody can see the cards — not even the house.";
+  let image = `${base}/art/scene/village.webp`;
+  let size: [number, number] | null = null;
+  const table = /^\/play\/table\/([1-9]\d{0,8})$/.exec(url.pathname);
+  const seat = url.searchParams.get("card");
+  if (table && seat && /^([1-9]|1[0-5])$/.test(seat)) {
+    const c = cardOf(Number(table[1]), Number(seat) - 1);
+    if (c) {
+      const d = c.take - STAKE;
+      title = `${headline(c)} · Howl table #${c.table}`;
+      description = `${c.wolf ? "Wolf" : "Villager"} · ${d > 0n ? "+" : ""}${money(d)} cUSDT. Every card and accusation stayed encrypted on Zama FHEVM until the reveal.`;
+      image = `${base}/cards/${c.table}/${c.seat + 1}.png`;
+      size = [1200, 630];
+    }
+  }
+  const page = `${base}${url.pathname}${url.search}`;
+  const tags = [
+    `<meta property="og:title" content="${attr(title)}" />`,
+    `<meta property="og:description" content="${attr(description)}" />`,
+    `<meta property="og:image" content="${attr(image)}" />`,
+    ...(size ? [`<meta property="og:image:width" content="${size[0]}" />`, `<meta property="og:image:height" content="${size[1]}" />`] : []),
+    `<meta property="og:url" content="${attr(page)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="Howl" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${attr(title)}" />`,
+    `<meta name="twitter:description" content="${attr(description)}" />`,
+    `<meta name="twitter:image" content="${attr(image)}" />`,
+  ].join("\n    ");
+  return indexHtml(file)
+    .replace(/[ \t]*<meta (?:property="og:|name="twitter:)[^>]*>\r?\n?/g, "")
+    .replace("</head>", () => `    ${tags}\n  </head>`); // a function, so a "$&" in a title stays text
 }
 
 function send(req: IncomingMessage, res: ServerResponse, file: string, type: string, immutable: boolean): void {

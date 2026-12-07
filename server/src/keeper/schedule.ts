@@ -7,7 +7,8 @@
 //
 // The rule is one table per schedule entry per UTC day. `last_run` holds the day it last opened
 // one, so a restart, a double tick or a clock that jumps cannot open two.
-import { MAX_MOON_SECS, MIN_MOON_SECS } from "@howl/shared/rules.ts";
+import type { FullMoonView } from "@howl/shared/lobby.ts";
+import { MAX_MOON_SECS, MIN_MOON_SECS, MOON_SECS } from "@howl/shared/rules.ts";
 import { all, now, run, tx } from "../db.ts";
 import { msgOf } from "../chain.ts";
 import { log } from "../log.ts";
@@ -148,6 +149,67 @@ export async function openDue(at: number): Promise<number[]> {
     }
   }
   return made;
+}
+
+/* ========================================================================================
+ * The Full Moon: one big table, every day, at the same time
+ * ======================================================================================== */
+
+/** The daily table. FULL_MOON_UTC moves it ("off" switches it off); FULL_MOON_HOLD_SECS is how long
+ *  the seats are held for people before the bots fill whatever is still empty. */
+export const FULL_MOON = (() => {
+  const at = (process.env.FULL_MOON_UTC ?? "20:00").trim();
+  const num = (name: string, fallback: number, lo: number, hi: number) => {
+    const v = Number(process.env[name]?.trim());
+    return Number.isInteger(v) && v >= lo && v <= hi ? v : fallback;
+  };
+  return {
+    name: "Full Moon",
+    on: at.toLowerCase() !== "off" && minutesOf(at) !== null,
+    atUtc: minutesOf(at) !== null ? at : "20:00",
+    moonSecs: num("FULL_MOON_MOON_SECS", MOON_SECS.short, MIN_MOON_SECS, MAX_MOON_SECS),
+    holdSecs: num("FULL_MOON_HOLD_SECS", 15 * 60, 0, 6 * 60 * 60),
+  };
+})();
+
+/** The Full Moon's schedule row, once the keeper has made sure it exists. Null while the keeper
+ *  isn't running: a countdown to a table nothing will open is a promise the lobby can't keep. */
+let fullMoonId: number | null = null;
+
+/** Makes sure the Full Moon is on the schedule at the configured time. Run when the keeper starts. */
+export function ensureFullMoon(): void {
+  const row = list().find((s) => s.name === FULL_MOON.name);
+  if (!FULL_MOON.on) {
+    if (row?.enabled) setEnabled(row.id, false);
+    fullMoonId = null;
+    return;
+  }
+  if (!row) {
+    fullMoonId = addSchedule({ name: FULL_MOON.name, atUtc: FULL_MOON.atUtc, moonSecs: FULL_MOON.moonSecs, verified: true, botsFill: true }).id;
+    return;
+  }
+  if (row.at_utc !== FULL_MOON.atUtc || row.moon_secs !== FULL_MOON.moonSecs || !row.enabled || !row.bots_fill) {
+    run("UPDATE schedule SET at_utc = ?, moon_secs = ?, enabled = 1, bots_fill = 1, verified = 1 WHERE id = ?", FULL_MOON.atUtc, FULL_MOON.moonSecs, row.id);
+    logs.info("Full Moon schedule updated", { at: FULL_MOON.atUtc, moonSecs: FULL_MOON.moonSecs });
+  }
+  fullMoonId = row.id;
+}
+
+/** When the next Full Moon opens, in unix seconds: today's slot, or tomorrow's once today's has
+ *  opened or its window has closed. */
+function nextOpen(s: ScheduleRow, at: number): number {
+  const dayStart = Math.floor(at / 86_400) * 86_400;
+  const slot = dayStart + (minutesOf(s.at_utc) as number) * 60;
+  const gone = s.last_run === utcDayOf(at) || at > slot + GRACE_MINS * 60;
+  return gone ? slot + 86_400 : slot;
+}
+
+/** The lobby's Full Moon line, or null when there is no Full Moon on this server. */
+export function fullMoonView(at = now()): FullMoonView | null {
+  if (fullMoonId === null) return null;
+  const s = list().find((r) => r.id === fullMoonId);
+  if (!s || !s.enabled || minutesOf(s.at_utc) === null) return null;
+  return { atUtc: s.at_utc, moonSecs: s.moon_secs, holdSecs: FULL_MOON.holdSecs, nextAt: nextOpen(s, at) };
 }
 
 /** The next time each enabled entry will open a table, for the lobby's "next game" line. */

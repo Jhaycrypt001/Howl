@@ -114,8 +114,15 @@ export class Router {
       for (let i = 0; i < route.parts.length; i++) {
         const want = route.parts[i]!;
         const have = got[i]!;
-        if (want.startsWith(":")) params[want.slice(1)] = decodeURIComponent(have);
-        else if (want !== have) {
+        if (want.startsWith(":")) {
+          // A bad escape ("/tables/%E0") is the caller's mistake, not a 500: no match, so a 404.
+          try {
+            params[want.slice(1)] = decodeURIComponent(have);
+          } catch {
+            ok = false;
+            break;
+          }
+        } else if (want !== have) {
           ok = false;
           break;
         }
@@ -186,11 +193,29 @@ export function send(res: ServerResponse, status: number, body: unknown): void {
     .end(json);
 }
 
+/** The page's own origin, plus the Vite dev server only off production or when named explicitly:
+ *  a default dev origin left trusted on a live host would let anything on that port ride the cookie. */
+export function allowedOrigin(origin: string): boolean {
+  if (origin === new URL(config.publicUrl).origin) return true;
+  return origin === config.webOrigin && (config.env !== "production" || Boolean(process.env.HOWL_WEB_ORIGIN?.trim()));
+}
+
+/** The caller's address. Behind a host's proxy (HOWL_TRUST_PROXY=1) the proxy's header names it;
+ *  without one that header is whatever the caller typed, so it is ignored. */
+export function clientIp(req: IncomingMessage): string {
+  if (process.env.HOWL_TRUST_PROXY?.trim() === "1") {
+    const h = req.headers["fly-client-ip"] ?? req.headers["x-forwarded-for"];
+    const first = (Array.isArray(h) ? h[0] : h)?.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.socket.remoteAddress ?? "unknown";
+}
+
 function cors(req: IncomingMessage, res: ServerResponse): void {
   const origin = req.headers.origin;
   // Only the web app's own origin, and only in development. Credentials are cookies, so a
   // wildcard would be both refused by browsers and wrong.
-  if (origin && (origin === config.webOrigin || origin === config.publicUrl)) {
+  if (origin && allowedOrigin(origin)) {
     res.setHeader("access-control-allow-origin", origin);
     res.setHeader("access-control-allow-credentials", "true");
     res.setHeader("access-control-allow-headers", "content-type");

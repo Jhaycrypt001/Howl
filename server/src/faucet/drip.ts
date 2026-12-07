@@ -28,6 +28,9 @@ const logf = log.child("faucet");
  *  would strand the send. The estimate covers it, but the floor means a stale estimate can't. */
 const TRANSFER_MIN_GAS = 250_000n;
 
+/** How many unsolved, unexpired challenges one account may hold at once. */
+const MAX_OPEN_CHALLENGES = 8;
+
 /** Challenges expire. Long enough for a slow phone to solve one, short enough to be worthless later. */
 export const CHALLENGE_TTL_SECS = 900;
 
@@ -37,10 +40,10 @@ export const CHALLENGE_TTL_SECS = 900;
  *  immutable, so a test that reassigned `chain.sendRaw` would not change what this file calls --
  *  it would pass while testing nothing. The cap tests must fire bursts without spending real ETH,
  *  and this is the honest way to let them. */
-export type Sender = (to: Hex, wei: bigint, label: string) => Promise<{ hash: Hex }>;
+export type Sender = (to: Hex, wei: bigint, label: string, onHash?: (hash: Hex) => void) => Promise<{ hash: Hex }>;
 
-const liveSender: Sender = (to, wei, label) =>
-  sendRaw(faucetAccount(), to, undefined, label, { value: wei, minGas: TRANSFER_MIN_GAS });
+const liveSender: Sender = (to, wei, label, onHash) =>
+  sendRaw(faucetAccount(), to, undefined, label, { value: wei, minGas: TRANSFER_MIN_GAS, ...(onHash ? { onHash } : {}) });
 
 let sender: Sender = liveSender;
 
@@ -126,6 +129,17 @@ function claimsToday(xId: string): number {
 /** Hands out a challenge for this account to solve. */
 export function challengeFor(session: Session | null): Challenge {
   if (!session) throw new HttpError(401, "Log in with X first.", "not_logged_in");
+  // Unsolved challenges are rows: cap how many one account can hold open, or a loop fills the disk.
+  const open = Number(
+    one<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM faucet_challenges WHERE x_id = ? AND used_at IS NULL AND created_at > ?",
+      session.xId,
+      now() - CHALLENGE_TTL_SECS,
+    )?.n ?? 0,
+  );
+  if (open >= MAX_OPEN_CHALLENGES) {
+    throw new HttpError(429, "You already have challenges waiting. Solve one, or wait a few minutes.", "too_many_challenges");
+  }
   const bits = config.faucet.powBits;
   const challenge = newChallenge();
   run(
@@ -178,6 +192,17 @@ function reserve(session: Session, to: Hex): number {
         `The faucet gives ${config.faucet.perDay === 1 ? "one drip" : `${config.faucet.perDay} drips`} per X account per day. Yours resets at midnight UTC.`,
         "already_claimed",
       );
+    }
+    // Per wallet too: many X accounts pointed at one wallet is one person farming the budget.
+    const toAddr = Number(
+      one<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM faucet_drips WHERE to_addr = ? AND day = ? AND status IN ('pending','sent')",
+        to,
+        utcDay(),
+      )?.n ?? 0,
+    );
+    if (toAddr >= config.faucet.perDay) {
+      throw new HttpError(429, "That wallet has already had its gas from the faucet today. It resets at midnight UTC.", "address_claimed");
     }
     const spent = spentTodayWei();
     if (spent + config.faucet.dripWei > config.faucet.dailyBudgetWei) {
@@ -246,8 +271,13 @@ export async function drip(session: Session | null, req: DripRequest): Promise<D
   }
 
   const id = reserve(session, to);
+  // An object, not a let: TypeScript can't see a callback assign a let, and would narrow it to null.
+  const out: { hash: Hex | null } = { hash: null };
   try {
-    const sent = await sender(to, config.faucet.dripWei, `faucet drip to ${to}`);
+    const sent = await sender(to, config.faucet.dripWei, `faucet drip to ${to}`, (hash) => {
+      out.hash = hash;
+      run("UPDATE faucet_drips SET status = 'sent', tx_hash = ? WHERE id = ?", hash, id);
+    });
     run("UPDATE faucet_drips SET status = 'sent', tx_hash = ? WHERE id = ?", sent.hash, id);
     logf.info("dripped", { to, handle: session.handle, wei: config.faucet.dripWei.toString(), tx: sent.hash });
     return {
@@ -258,7 +288,14 @@ export async function drip(session: Session | null, req: DripRequest): Promise<D
       to,
     };
   } catch (e) {
-    // The send failed, so the claim must not count against the player. Marking it 'failed' both
+    if (out.hash !== null) {
+      // It went out: the receipt wait timed out or the RPC stumbled afterwards. The ETH may well land,
+      // so the drip stays counted against the claim and the budget; refunding it here is how a slow
+      // RPC would let the faucet pay past its daily cap.
+      logf.warn("drip sent, receipt not confirmed", { to, tx: out.hash, err: msgOf(e) });
+      return { sent: true, txHash: out.hash, wei: config.faucet.dripWei.toString(), eth: formatEther(config.faucet.dripWei), to };
+    }
+    // Nothing was broadcast, so the claim must not count against the player. Marking it 'failed' both
     // frees their daily claim and takes the amount back out of today's budget, because both
     // counters only add up 'pending' and 'sent'.
     run("UPDATE faucet_drips SET status = 'failed' WHERE id = ?", id);

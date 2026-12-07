@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import type { Address, Hex } from "viem";
 import { HOWL_ADDRESS } from "@howl/shared/addresses.ts";
-import { checkTableName, MOON_PRESETS, moonLength, NAME_MAX_BYTES, type LobbyTable, type SeatView, type TableDetail } from "@howl/shared/lobby.ts";
+import { checkTableName, MOON_PRESETS, moonLength, NAME_MAX_BYTES, type FullMoonView, type LobbyTable, type SeatView, type TableDetail } from "@howl/shared/lobby.ts";
 import { split } from "@howl/shared/payout.ts";
 import { formatCusdt, HOUSE_BPS, MAX_POINTS, MOON_SECS, MOONS, POT, SEATS, STAKE, WOLVES } from "@howl/shared/rules.ts";
 import type { useBalance } from "../lib/balance.ts";
@@ -443,6 +443,7 @@ export function Lobby({ session, signIn, wallet, balance, goTo }: Shared) {
       {state.kind === "ok" && (
         <>
           {state.stale && <p className="l-stale" role="status">Howl's server didn't answer just now. This is the list from the last read.</p>}
+          {state.list.fullMoon && <FullMoon fm={state.list.fullMoon} list={state.list} skew={state.skew} goTo={goTo} />}
           {state.list.mine.length > 0 && <YourTables tables={state.list.mine} now={serverNow(state.skew)} goTo={goTo} />}
           <article className="g-card">
             <div className="l-card-head">
@@ -483,6 +484,81 @@ export function Lobby({ session, signIn, wallet, balance, goTo }: Shared) {
         <Sees total={state.kind === "ok" ? state.list.total : null} />
       </div>
     </section>
+  );
+}
+
+/* ========================================================================================
+ * the Full Moon: one big table, every day at the same time
+ * ======================================================================================== */
+
+/** "03:12:40" to a moment, by the server's clock, ticking every second. */
+function clockTo(secs: number): string {
+  const s = Math.max(0, Math.floor(secs));
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+
+/** A unix time as this browser's local time of day: "21:00". */
+const localTime = (at: number): string => new Date(at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+function useSecond(skew: number): number {
+  const [now, setNow] = useState(() => serverNow(skew));
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(serverNow(skew)), 1000);
+    return () => window.clearInterval(id);
+  }, [skew]);
+  return now;
+}
+
+function FullMoon({ fm, list, skew, goTo }: { fm: FullMoonView; list: { open: LobbyTable[]; live: LobbyTable[] }; skew: number; goTo: GoTo }) {
+  const now = useSecond(skew);
+  const open = list.open.find((t) => t.fullMoon && !lapsed(t, now)) ?? null;
+  const live = list.live.find((t) => t.fullMoon) ?? null;
+  const hold = Math.round(fm.holdSecs / 60);
+  const game = Math.round((60 + MOONS * fm.moonSecs) / 60);
+  return (
+    <article className="g-card l-fullmoon" aria-labelledby="fm-title">
+      <div className="l-fm-moon" aria-hidden="true" />
+      <div className="l-fm-body">
+        <p className="g-eyebrow">Every day at {fm.atUtc} UTC · {localTime(fm.nextAt)} your time</p>
+        {open ? (
+          <>
+            <h2 id="fm-title">The Full Moon is open</h2>
+            <div className="l-fm-row">
+              <Fill taken={open.taken} confirmed={open.confirmed} />
+              <p className="l-fm-note">
+                {now < open.botsAt ? (
+                  <>
+                    Seats are held for people for <span className="num">{clockTo(open.botsAt - now)}</span>. Then bots fill whatever is
+                    still empty, as long as one person is sitting, and the Night begins.
+                  </>
+                ) : (
+                  <>The hold is over: bots are filling the empty seats, so the Night is about to begin.</>
+                )}
+              </p>
+            </div>
+            <div className="l-fm-acts">
+              <RouteLink to={{ view: "table", id: open.id }} goTo={goTo} className="btn btn-play">Take a seat</RouteLink>
+              <span className="g-fine">Table <span className="num">#{open.id}</span> · {moonLength(open.moonSecs)} Moons · about {game} min</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id="fm-title">{live ? "Tonight's Full Moon is in play" : "The next Full Moon"}</h2>
+            <p className="l-fm-clock num" role="timer" aria-label={`Opens in ${until(fm.nextAt - now)}`}>{clockTo(fm.nextAt - now)}</p>
+            <p className="l-fm-note">
+              One {SEATS}-seat table, every day at the same time, so everyone turns up together. Seats are held for people for {hold} min;
+              then bots fill what's empty, so it always starts if one person is sitting. {moonLength(fm.moonSecs)} Moons, about {game} min.
+            </p>
+            {live && (
+              <div className="l-fm-acts">
+                <RouteLink to={{ view: "table", id: live.id }} goTo={goTo} className="btn btn-line">Watch table #{live.id}</RouteLink>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -592,6 +668,7 @@ function TableRows({ tables, now, goTo, withInvites = false }: { tables: LobbyTa
                 <RouteLink to={{ view: "table", id: t.id }} goTo={goTo} className="l-name-link">{t.name}</RouteLink>
                 <span className="l-sub">
                   <span className="num">#{t.id}</span>
+                  {t.fullMoon && <span className="l-badge l-badge-moon">Full Moon</span>}
                   {t.private && <span className="l-badge">Private</span>}
                   {t.botsFill && <span className="l-badge">Bots fill</span>}
                 </span>
@@ -764,7 +841,7 @@ function TableView({
                 The cards are dealt, encrypted, the moment the {SEATS}th seat is confirmed. {WOLVES} of them are wolves.
               </p>
             )}
-            {t.botsFill && t.phase === "Filling" && <BotsLine detail={detail} session={shared.session} lapsedNow={lapsed(t, now)} refresh={refresh} />}
+            {t.botsFill && t.phase === "Filling" && <BotsLine detail={detail} session={shared.session} lapsedNow={lapsed(t, now)} now={now} refresh={refresh} />}
             {filling && <Invite t={t} />}
           </article>
 
@@ -954,8 +1031,10 @@ function stepText(what: What, s: StakeStep, burner: boolean): string {
 
 /** The right-hand card: the pot, and whatever this player can do at this table right now. */
 /** Bots at a bots-welcome table that is still filling: what they're doing, and the button that calls them. */
-function BotsLine({ detail, session, lapsedNow, refresh }: { detail: TableDetail; session: Session; lapsedNow: boolean; refresh: (atLeast?: bigint) => void }) {
+function BotsLine({ detail, session, lapsedNow, now, refresh }: { detail: TableDetail; session: Session; lapsedNow: boolean; now: number; refresh: (atLeast?: bigint) => void }) {
   const b = detail.bots;
+  // The Full Moon holds its seats for people first; nobody can call the bots in early.
+  const held = detail.table.fullMoon && now < detail.table.botsAt;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const passFor = session.status === "in" ? detail.passFor : null;
@@ -994,6 +1073,16 @@ function BotsLine({ detail, session, lapsedNow, refresh }: { detail: TableDetail
     say = null;
   } else if (empty === 0) {
     say = null;
+  } else if (held) {
+    say = (
+      <>
+        This is the Full Moon: its seats are held for people until {localTime(detail.table.botsAt)} your time (
+        <span className="num">{until(detail.table.botsAt - now)}</span> from now). Then bots fill the{" "}
+        {empty === 1 ? "last seat" : `${empty} empty seats`}, as long as one person is sitting.
+      </>
+    );
+  } else if (detail.table.fullMoon) {
+    say = <>The Full Moon's hold is over. Bots fill the {empty === 1 ? "last seat" : `${empty} empty seats`} as soon as one person is sitting.</>;
   } else {
     say = (
       <>
@@ -1007,7 +1096,7 @@ function BotsLine({ detail, session, lapsedNow, refresh }: { detail: TableDetail
       {say && <p className="g-fine">{say}</p>}
       {r?.status === "failed" && <p className="g-warn" role="status">The bots couldn't sit here{r.note ? `: ${r.note}` : "."}</p>}
       {error && <p className="g-warn" role="alert">{error}</p>}
-      {b.enabled && seated && !open && empty > 0 && !lapsedNow && (
+      {b.enabled && seated && !open && !held && empty > 0 && !lapsedNow && (
         <button type="button" className="btn btn-line" onClick={call} disabled={busy}>
           {busy ? "Calling the bots…" : r?.status === "failed" ? "Try the bots again" : "Fill with bots now"}
         </button>

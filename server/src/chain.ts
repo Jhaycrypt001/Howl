@@ -157,6 +157,9 @@ export interface SendOptions {
   /** How many times to retry the estimate before giving up. */
   estimateTries?: number;
   value?: bigint;
+  /** Called the moment the transaction is broadcast, before its receipt: from here on it may land
+   *  whatever happens to this call, and a caller that keeps books must count it. */
+  onHash?: (hash: Hex) => void;
 }
 
 export interface SentTx {
@@ -244,6 +247,7 @@ async function sendNow(account: Account, to: Hex, data: Hex | undefined, label: 
     }),
   );
   logc.info(`sent ${label}`, { hash, gas, est });
+  opts.onHash?.(hash);
   const receipt = await pub().waitForTransactionReceipt({ hash, timeout: 300_000, pollingInterval: 2_000 });
   if (receipt.status !== "success") {
     // An empty revert with gasUsed close to the limit means the call was starved, not rejected.
