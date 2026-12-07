@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "smoke:burner": "node test/burner.smoke.ts",
-    "smoke:coins": "node test/coins.smoke.ts"
+    "smoke:coins": "node test/coins.smoke.ts",
+    "smoke:villagers": "node test/villagers.smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

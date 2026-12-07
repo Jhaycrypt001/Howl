@@ -4,6 +4,9 @@
 // two places share their shaders. Here they walk: a stride from the speed, the arms swinging
 // against the legs, a lean into a run, a wave and a bow.
 //
+// The Hollow's own villagers walk among them (villagers.ts): bare-faced, in undyed cloth, no seat
+// stamp. A face under the hood instead of a mask is how you tell them from a player at a glance.
+//
 // Names show only under the pointer or a tap. Someone sitting at a fire you're not looking at is
 // counted, not known: the ring shows how many, from the first stump round.
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -12,14 +15,17 @@ import * as THREE from "three";
 import { SEATS } from "@howl/shared/rules.ts";
 import { CLOTH, clothMaterials, cloakGeometry, hoodGeometry, maskGeometry, SHADOW_F, SHADOW_V } from "../figures.tsx";
 import type { Textures } from "../mats.ts";
-import { clock, patchStage, stage } from "../stage.ts";
+import { chainNow, clock, LOW, patchStage, stage } from "../stage.ts";
 import { peers } from "./crowd.ts";
 import { MARKS, ringSeat, SEAT_R, SLOTS } from "./layout.ts";
 import { seatHeld } from "./Rings.tsx";
+import { stepVillagers, villagers, VILLAGERS, VILLAGERS_LOW } from "./villagers.ts";
 import { me, RUN } from "./walk.ts";
 
-/** You, up to sixty others, and a full house at all six fires. */
-const MAX = 1 + 60 + SLOTS * SEATS;
+/** You, the villagers, up to sixty others, and a full house at all six fires. */
+const MAX = 1 + VILLAGERS + 60 + SLOTS * SEATS;
+/** How many villagers this device draws. */
+const FOLK = LOW ? VILLAGERS_LOW : VILLAGERS;
 /** The stall's fifteen masks ride on the mask mesh, ahead of the figures'. */
 const STALL = SEATS;
 
@@ -36,8 +42,10 @@ interface Entry {
   mask: number;
   cloth: number;
   seed: number;
+  /** A villager's skin, for a bare face and bare hands; -1 for anyone masked. */
+  skin: number;
 }
-const blank = (): Entry => ({ key: "", name: "", x: 0, z: 0, yaw: 0, speed: 0, sit: 0, emote: 0, emoteAt: -1e9, mask: 0, cloth: 0, seed: 0 });
+const blank = (): Entry => ({ key: "", name: "", x: 0, z: 0, yaw: 0, speed: 0, sit: 0, emote: 0, emoteAt: -1e9, mask: 0, cloth: 0, seed: 0, skin: -1 });
 
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 const ramp = (x: number, a: number, b: number): number => {
@@ -59,6 +67,7 @@ export function Walkers({ tex }: { tex: Textures }) {
   const hood = useRef<THREE.InstancedMesh>(null);
   const mask = useRef<THREE.InstancedMesh>(null);
   const limbs = useRef<THREE.InstancedMesh>(null);
+  const faces = useRef<THREE.InstancedMesh>(null);
   const shadows = useRef<THREE.InstancedMesh>(null);
   const hit = useRef<THREE.InstancedMesh>(null);
 
@@ -134,8 +143,8 @@ export function Walkers({ tex }: { tex: Textures }) {
 
   useFrame((_, rawDt) => {
     if (stage.place !== "hollow") return;
-    const im = { cloak: cloak.current, hood: hood.current, mask: mask.current, limbs: limbs.current, shadows: shadows.current, hit: hit.current };
-    if (!im.cloak || !im.hood || !im.mask || !im.limbs || !im.shadows || !im.hit) return;
+    const im = { cloak: cloak.current, hood: hood.current, mask: mask.current, limbs: limbs.current, faces: faces.current, shadows: shadows.current, hit: hit.current };
+    if (!im.cloak || !im.hood || !im.mask || !im.limbs || !im.faces || !im.shadows || !im.hit) return;
     const dt = Math.min(rawDt, 0.1);
     const t = clock();
 
@@ -156,6 +165,26 @@ export function Walkers({ tex }: { tex: Textures }) {
       e.mask = stage.mask;
       e.cloth = CLOTH[stage.mask] as number;
       e.seed = 0;
+      e.skin = -1;
+    }
+    // the villagers, always next, so each keeps its slot (and its colours) frame to frame
+    stepVillagers(dt, chainNow(), t, me.x, me.z, FOLK);
+    for (let j = 0; j < FOLK; j++) {
+      const v = villagers[j]!;
+      const e = put();
+      e.key = v.key;
+      e.name = v.name;
+      e.x = v.x;
+      e.z = v.z;
+      e.yaw = v.yaw;
+      e.speed = v.speed;
+      e.sit = 0;
+      e.emote = v.emote;
+      e.emoteAt = v.emoteAt;
+      e.mask = 0;
+      e.cloth = v.cloth;
+      e.seed = 900 + j * 13;
+      e.skin = v.skin;
     }
     // seats the others are on, so nobody is drawn twice
     const taken = k.taken;
@@ -175,6 +204,7 @@ export function Walkers({ tex }: { tex: Textures }) {
       e.mask = p.mask;
       e.cloth = CLOTH[p.mask % SEATS] as number;
       e.seed = p.id;
+      e.skin = -1;
       if (p.seat && p.sit > 0.3) taken.add(`${p.seat.table}:${p.seat.i}`);
     }
     for (const r of stage.rings) {
@@ -198,6 +228,7 @@ export function Walkers({ tex }: { tex: Textures }) {
         e.mask = i;
         e.cloth = CLOTH[i] as number;
         e.seed = r.id * 31 + i;
+        e.skin = -1;
       }
     }
     k.count = n;
@@ -252,7 +283,11 @@ export function Walkers({ tex }: { tex: Textures }) {
         im.cloak.setColorAt(i, k.c);
         im.hood.setColorAt(i, k.c);
         // gloves a little apart from each other, dark boots, the brass stamp: as in the square
-        k.c.setHex(0x4a3a2e).multiplyScalar(0.85 + ((Math.abs(e.seed) * 37) % 10) / 40);
+        // (a villager's hands are bare, and so is their face)
+        if (e.skin >= 0) {
+          k.c.setHex(e.skin);
+          im.faces.setColorAt(i - 1, k.c);
+        } else k.c.setHex(0x4a3a2e).multiplyScalar(0.85 + ((Math.abs(e.seed) * 37) % 10) / 40);
         limbIM.setColorAt(i * 5, k.c);
         limbIM.setColorAt(i * 5 + 1, k.c);
         k.c.setHex(0x2a211b);
@@ -271,7 +306,11 @@ export function Walkers({ tex }: { tex: Textures }) {
       q.setFromEuler(eu);
       head.copy(root).multiply(m.compose(v, q, s.set(1, 1, 1)));
       im.hood.setMatrixAt(i, head);
-      im.mask.setMatrixAt(STALL + i, head);
+      // a villager shows a face under the hood, where a player wears a mask
+      if (e.skin >= 0) {
+        im.mask.setMatrixAt(STALL + i, k.zero);
+        im.faces.setMatrixAt(i - 1, m.copy(head).multiply(nn.compose(v.set(0, -0.012, 0.062), q.identity(), s.set(0.12, 0.14, 0.105))));
+      } else im.mask.setMatrixAt(STALL + i, head);
       const [cu, cv] = cellOf(((e.mask % SEATS) + SEATS) % SEATS);
       cellArr[(STALL + i) * 2] = cu;
       cellArr[(STALL + i) * 2 + 1] = cv;
@@ -306,7 +345,7 @@ export function Walkers({ tex }: { tex: Textures }) {
       m.copy(root).multiply(
         nn.compose(v.set(0, hip + by * ca - 0.215 * sa, 0.215 * ca + by * sa), q.setFromAxisAngle(s.set(1, 0, 0), lean), s.set(0.045, 0.045, 0.014)),
       );
-      im.limbs.setMatrixAt(i * 5 + 4, m);
+      im.limbs.setMatrixAt(i * 5 + 4, e.skin >= 0 ? k.zero : m);
 
       // a soft dark patch underfoot: the moon is high and the nearest fire is someone else's
       im.shadows.setMatrixAt(i, m.compose(v.set(e.x, 0, e.z), q.setFromAxisAngle(k.up, e.yaw), s.set(0.8, 1, 0.55)));
@@ -322,16 +361,17 @@ export function Walkers({ tex }: { tex: Textures }) {
     im.cloak.count = n;
     im.hood.count = n;
     im.limbs.count = n * 5;
+    im.faces.count = FOLK;
     im.shadows.count = n;
     im.hit.count = n;
     im.mask.count = STALL + n;
-    for (const x of [im.cloak, im.hood, im.mask, im.limbs, im.shadows, im.hit]) x.instanceMatrix.needsUpdate = true;
+    for (const x of [im.cloak, im.hood, im.mask, im.limbs, im.faces, im.shadows, im.hit]) x.instanceMatrix.needsUpdate = true;
     // nothing here is culled; only the hit mesh is ray-tested, against its sphere first
     im.hit.computeBoundingSphere();
     pose.needsUpdate = true;
     cells.needsUpdate = true;
     if (colors) {
-      for (const x of [im.cloak, im.hood, im.limbs]) if (x.instanceColor) x.instanceColor.needsUpdate = true;
+      for (const x of [im.cloak, im.hood, im.limbs, im.faces]) if (x.instanceColor) x.instanceColor.needsUpdate = true;
     }
   });
 
@@ -355,6 +395,7 @@ export function Walkers({ tex }: { tex: Textures }) {
       <instancedMesh ref={hood} args={[geos.hood, mats.hoodM, MAX]} frustumCulled={false} />
       <instancedMesh ref={mask} args={[geos.mask, mats.maskM, MAX + STALL]} frustumCulled={false} />
       <instancedMesh ref={limbs} args={[geos.limb, mats.limbM, MAX * 5]} frustumCulled={false} />
+      <instancedMesh ref={faces} args={[geos.limb, mats.limbM, VILLAGERS]} frustumCulled={false} />
       <instancedMesh ref={shadows} args={[geos.shadow, mats.shadowM, MAX]} frustumCulled={false} renderOrder={-1} />
       <instancedMesh
         ref={hit}
