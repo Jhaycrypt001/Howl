@@ -3,7 +3,7 @@
 <p align="center"><b>A 15-seat werewolf game where nobody, not even the house, can see the cards.</b></p>
 
 <p align="center">
-  <a href="https://howl-production-12be8093.up.railway.app/play"><b>Play it</b></a> ·
+  <a href="https://howl.up.railway.app/play"><b>Play it</b></a> ·
   <a href="https://sepolia.etherscan.io/address/0xAb87Cb4Be14B51779D8acf9E77a0830e3527925e">Live on-chain proof</a> ·
   <a href="https://sepolia.etherscan.io/address/0xAb87Cb4Be14B51779D8acf9E77a0830e3527925e#code">Contract (verified)</a> ·
   <a href="#for-judges-try-it-in-ten-minutes">Try it in ten minutes</a> ·
@@ -73,7 +73,7 @@ Table 21 played out the same way a few minutes later, hands-free: [`beginReveal`
 
 ## For judges: try it in ten minutes
 
-The fastest way to see the whole thing is judge mode. Add `?judge` to the game's address: **[howl-production-12be8093.up.railway.app/play?judge](https://howl-production-12be8093.up.railway.app/play?judge)** (or `http://127.0.0.1:8787/play?judge` when you [run it yourself](#run-it)). A panel opens on the right and walks you through a real game on Sepolia: your own private table, 150-second Moons, and 14 bots in the other seats. It takes about nine minutes from the deal to your payout.
+The fastest way to see the whole thing is judge mode. Add `?judge` to the game's address: **[howl.up.railway.app/play?judge](https://howl.up.railway.app/play?judge)** (or `http://127.0.0.1:8787/play?judge` when you [run it yourself](#run-it)). A panel opens on the right and walks you through a real game on Sepolia: your own private table, 150-second Moons, and 14 bots in the other seats. It takes about nine minutes from the deal to your payout.
 
 <img src="docs/shots/14-judge.jpg" width="100%" alt="Judge mode: the step-by-step panel beside the walkable 3D Hollow">
 
