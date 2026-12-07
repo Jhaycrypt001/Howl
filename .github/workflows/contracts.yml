@@ -1,0 +1,22 @@
+name: contracts
+
+# Compiles the Howl contracts and runs their full Hardhat test suite (FHEVM mock mode) on every push.
+# No keys and no network: the tests run on Hardhat's in-process chain.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run compile
+      - run: npm test

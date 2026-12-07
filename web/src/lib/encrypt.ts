@@ -29,8 +29,27 @@ export interface EncryptJob {
 export type EncryptReply =
   | { id: number; handle: Hex; inputProof: Hex }
   | { id: number; error: string; code?: string }
+  /** The key is in and this job's proof is being made: the stuck clock starts now. */
+  | { id: number; started: true }
+  /** Zama's key files arriving, the first time in this browser. */
+  | { key: KeyProgress }
   | { ready: true; ms: number; threads: boolean }
   | { ready: false; error: string };
+
+export interface KeyProgress {
+  got: number;
+  /** 0 when the server didn't say. */
+  total: number;
+}
+
+/** "1.2 of 4.6 MB", or "1.2 MB" when the size isn't known. */
+export function keyBytes(k: KeyProgress): string {
+  const mb = (n: number) => (n / 1_000_000).toFixed(1);
+  return k.total ? `${mb(k.got)} of ${mb(k.total)} MB` : `${mb(k.got)} MB`;
+}
+
+/** What an encryption is doing: fetching Zama's key (first time only) or making the proof. */
+export type EncryptPhase = { phase: "key"; got: number; total: number } | { phase: "encrypting" };
 
 export interface Encrypted {
   handle: Hex;
@@ -48,18 +67,35 @@ export class EncryptError extends Error {
   }
 }
 
+interface Waiting {
+  resolve: (e: Encrypted) => void;
+  reject: (e: Error) => void;
+  /** The worker said the key is in and the proof is being made. */
+  started: () => void;
+  phase: ((p: EncryptPhase) => void) | undefined;
+}
+
 let worker: Worker | null = null;
-const waiting = new Map<number, { resolve: (e: Encrypted) => void; reject: (e: Error) => void }>();
+const waiting = new Map<number, Waiting>();
 let nextId = 1;
 
 /**
- * The longest one encryption may take before its worker is thrown away. Measured 25-60 s on a
- * two-core laptop; a job past this is stuck (a relayer request that never answered, a key fetch
- * that stalled), not slow. Without it a stuck job held the worker forever, and every job queued
- * behind it with it: on 2026-12-04 a seal sat on "Encrypting" for seven minutes and missed its Moon.
- * The server replaces a bot's stuck worker the same way, at 150 s.
+ * A safety net for a worker that has wedged: the longest one encryption may take, from the moment
+ * the key is in, before its worker is thrown away. Without it a wedged job held the worker forever,
+ * and every job queued behind it with it.
+ *
+ * It is NOT a measure of slow. Once the key is in, the work is CPU (parse the key, make the proof)
+ * plus one relayer request, which the worker cuts off itself at RELAYER_POST_MS. On a busy two-core
+ * laptop the CPU part took 139 s on 2026-12-07; a 150 s clock here killed it and the retry paid the
+ * same 139 s again. A seal is bounded by its Moon instead (`deadlineMs`).
+ *
+ * The key download is not on this clock either: on 2026-12-07 a 4.5 MB key file took three minutes on
+ * this PC's line, and an earlier version of this clock killed the worker mid-download.
  */
-export const ENCRYPT_STUCK_MS = 150_000;
+export const ENCRYPT_STUCK_MS = 600_000;
+
+/** The longest a job waits for Zama's key before it is given up (the worker keeps downloading). */
+export const KEY_WAIT_MS = 600_000;
 
 /** Throws the worker away, failing every job in it. The next job starts a fresh one. */
 function scrap(w: Worker, why: string, code?: string): void {
@@ -74,9 +110,17 @@ function spawn(): Worker {
   const w = new Worker(new URL("./encrypt.worker.ts", import.meta.url), { type: "module", name: "howl-encrypt" });
   w.onmessage = (ev: MessageEvent<EncryptReply>) => {
     const m = ev.data;
+    if ("key" in m) {
+      for (const [, job] of waiting) job.phase?.({ phase: "key", ...m.key });
+      return;
+    }
     if (!("id" in m)) return;
     const job = waiting.get(m.id);
     if (!job) return;
+    if ("started" in m) {
+      job.started();
+      return;
+    }
     waiting.delete(m.id);
     if ("error" in m) job.reject(new EncryptError(m.error, m.code));
     else job.resolve({ handle: m.handle, inputProof: m.inputProof });
@@ -91,7 +135,7 @@ function spawn(): Worker {
   return w;
 }
 
-/** Starts the worker and loads Zama's SDK into it, without the 50 MB key: for a player about to
+/** Starts the worker and loads Zama's SDK into it, without the key files (4.6 MB): for a player about to
  *  stake, who may still walk away. */
 export function loadEncryptor(): void {
   spawn().postMessage({ load: true });
@@ -104,20 +148,59 @@ export function warmEncryptor(): void {
 }
 
 /** Encrypts one value for `contract`, bound to `user`: only `user` can submit it, and only to
- *  `contract`. Fails with code ENCRYPT_STUCK after `stuckMs` (default ENCRYPT_STUCK_MS), and the
- *  worker is replaced, so a retry starts clean. */
-export function encryptInput(o: { type: EncType; value: bigint; contract: Address; user: Address; stuckMs?: number }): Promise<Encrypted> {
+ *  `contract`.
+ *
+ *  - `stuckMs` (default ENCRYPT_STUCK_MS) runs from the moment the key is in. Past it the job fails
+ *    with ENCRYPT_STUCK and the worker is replaced, so a retry starts clean (and reads the key from
+ *    Cache Storage, not the network).
+ *  - `deadlineMs` (default KEY_WAIT_MS) runs from now. If it passes while the key is still
+ *    downloading, the job fails with KEY_SLOW but the worker is kept, so the download carries on
+ *    for the next try. If it passes once the proof is being made, the job fails with ENCRYPT_SLOW
+ *    and the worker is replaced (this device was still working when the caller's time ran out).
+ *  - `onPhase` hears the key's progress (first time in this browser only) and the switch to the proof. */
+export function encryptInput(o: {
+  type: EncType;
+  value: bigint;
+  contract: Address;
+  user: Address;
+  stuckMs?: number;
+  deadlineMs?: number;
+  onPhase?: (p: EncryptPhase) => void;
+}): Promise<Encrypted> {
   const id = nextId++;
   const w = spawn();
   return new Promise<Encrypted>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      if (waiting.has(id)) scrap(w, "Encrypting took too long here, so it was stopped. Nothing was sent.", "ENCRYPT_STUCK");
-    }, o.stuckMs ?? ENCRYPT_STUCK_MS);
+    let started = false;
+    let stuck = 0;
+    const deadline = window.setTimeout(() => {
+      if (!waiting.has(id)) return;
+      if (started) {
+        scrap(w, "This browser was still encrypting when time ran out. Nothing was sent.", "ENCRYPT_SLOW");
+        return;
+      }
+      waiting.delete(id);
+      window.clearTimeout(stuck);
+      w.postMessage({ cancel: id });
+      reject(new EncryptError("Zama's key is still downloading on this connection. Nothing was sent.", "KEY_SLOW"));
+    }, o.deadlineMs ?? KEY_WAIT_MS);
     const done = <T,>(f: (v: T) => void) => (v: T) => {
-      window.clearTimeout(timer);
+      window.clearTimeout(deadline);
+      window.clearTimeout(stuck);
       f(v);
     };
-    waiting.set(id, { resolve: done(resolve), reject: done(reject) });
+    waiting.set(id, {
+      resolve: done(resolve),
+      reject: done(reject),
+      started: () => {
+        if (started) return;
+        started = true;
+        o.onPhase?.({ phase: "encrypting" });
+        stuck = window.setTimeout(() => {
+          if (waiting.has(id)) scrap(w, "Encrypting took too long here, so it was stopped. Nothing was sent.", "ENCRYPT_STUCK");
+        }, o.stuckMs ?? ENCRYPT_STUCK_MS);
+      },
+      phase: o.onPhase,
+    });
     const job: EncryptJob = { id, type: o.type, value: o.value.toString(), contract: o.contract, user: o.user };
     w.postMessage(job);
   });

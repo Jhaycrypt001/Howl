@@ -17,7 +17,7 @@ import { callBots, lobbyMessage, openTable, serverNow, useTable, useTables, type
 import type { Session } from "../lib/session.ts";
 import { leaveSeat, releasePass, stakeMessage, StakeError, takeSeat, type StakeStep } from "../lib/stake.ts";
 import { isBurner, onSepolia, playNow, switchToSepolia, useWallet, type WalletState } from "../lib/wallet.ts";
-import { loadEncryptor, warmEncryptor } from "../lib/encrypt.ts";
+import { keyBytes, loadEncryptor, warmEncryptor } from "../lib/encrypt.ts";
 import { BurnerNote, GasLine, WalletChoice } from "./burner.tsx";
 import { CoinsLine, useCoins } from "./coins.tsx";
 import { closeCreate, openCreate, useCreateOpen } from "./dialog.ts";
@@ -1018,6 +1018,7 @@ function stepText(what: What, s: StakeStep, burner: boolean): string {
     case "pass":
       return "Asking Howl for your seat pass…";
     case "encrypting":
+      if (s.key) return `Downloading Zama's encryption key to this browser: ${keyBytes(s.key)}. Only the first time; after this it's kept. Keep this tab open.`;
       return `Encrypting your ${formatCusdt(STAKE)} cUSDT stake in this browser. The first time, Zama's FHE keys load too, which can take a minute.`;
     case "checking":
       return what === "stake" ? "Checking Sepolia would take it. Nothing is sent yet…" : "Checking Sepolia would let you leave…";

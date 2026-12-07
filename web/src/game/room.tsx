@@ -22,7 +22,7 @@ import { draftLength, draftProblem, useChat, type Chat, type ChatLine } from "..
 import { useCard } from "../lib/role.ts";
 import { NO_PICKS, sealAccusation, SealError, sealMessage, usePicks, type Picks, type SealStep } from "../lib/seal.ts";
 import { isBurner, type WalletState } from "../lib/wallet.ts";
-import { warmEncryptor } from "../lib/encrypt.ts";
+import { keyBytes, warmEncryptor } from "../lib/encrypt.ts";
 import { AddrMark } from "./parts.tsx";
 import { CardArt, clock, LockIcon, stepWords, useNow, type Card } from "./role.tsx";
 import { useChatStage, useRoomStage } from "../scene/feed.ts";
@@ -401,9 +401,10 @@ function Accuse(o: {
 function sealWords(s: SealStep, burner: boolean, seat: string): string {
   switch (s.step) {
     case "encrypting":
+      if (s.key) return `Downloading Zama's encryption key to this browser: ${keyBytes(s.key)}. Only the first time; after this it's kept. Nothing was sent yet. Keep this tab open.`;
       return s.attempt
         ? `Zama's relayer didn't answer, so this browser is encrypting seat ${seat} again (try ${s.attempt} of 3). Nothing was sent yet. Keep this tab open.`
-        : `Encrypting seat ${seat} in this browser… Usually under a minute; a busy laptop can take a few. Keep this tab open.`;
+        : `Encrypting seat ${seat} in this browser… Under a minute on most devices; a slow or busy laptop can take two or three. Keep this tab open.`;
     case "checking":
       return "Checking with Sepolia that it would go through…";
     case "signing":

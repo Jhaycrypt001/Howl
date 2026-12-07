@@ -32,7 +32,7 @@ import { CUSDT } from "@howl/shared/sepolia.ts";
 import { api, ApiError } from "./api.ts";
 import { publicClient } from "./chain.ts";
 import { walletMessage, type Eip1193 } from "./wallet.ts";
-import { EncryptError, encryptInput } from "./encrypt.ts";
+import { EncryptError, encryptInput, type KeyProgress } from "./encrypt.ts";
 
 /**
  * Fixed gas limits. A stake measured 2.76M–2.80M on Sepolia (the encrypted transfer, Howl's seat
@@ -56,7 +56,7 @@ const leaveAbi = [...howlAbi.filter((i) => i.type === "error"), ...parseAbi(["fu
 export type StakeStep =
   | { step: "pass" }
   /** The first time in a browser this loads Zama's FHE keys, which is most of the wait. */
-  | { step: "encrypting" }
+  | { step: "encrypting"; key?: KeyProgress }
   /** A dry run on a public node: a stake the chain would refuse is stopped here, for free. */
   | { step: "checking" }
   | { step: "signing" }
@@ -124,7 +124,13 @@ export async function takeSeat(run: StakeRun): Promise<Staked> {
   }
 
   onStep({ step: "encrypting" });
-  const enc = await encryptInput({ type: "euint64", value: STAKE, contract: CUSDT, user: me });
+  const enc = await encryptInput({
+    type: "euint64",
+    value: STAKE,
+    contract: CUSDT,
+    user: me,
+    onPhase: (p) => onStep(p.phase === "key" ? { step: "encrypting", key: { got: p.got, total: p.total } } : { step: "encrypting" }),
+  });
   const args = [HOWL_ADDRESS, enc.handle, enc.inputProof, pass.stakeData] as const;
 
   onStep({ step: "checking" });
@@ -199,6 +205,12 @@ export function* causes(e: unknown): Generator<{ name?: string; message?: string
 export function stakeMessage(e: unknown): string {
   if (e instanceof StakeError) return e.message;
   const zama = (e as { code?: unknown } | null)?.code;
+  if (zama === "KEY_SLOW") {
+    return "Zama's encryption key (4.6 MB, first time only) is still downloading on this connection, so your stake wasn't sent. Keep this tab open and try again in a minute: the download carries on.";
+  }
+  if (zama === "ENCRYPT_SLOW") {
+    return "This device spent over ten minutes encrypting your stake and was stopped. Nothing was sent. Close other tabs and try again.";
+  }
   if (zama === "ENCRYPTION_FAILED" || zama === "RELAYER_REQUEST_FAILED" || zama === "RPC_RATE_LIMITED" || zama === "ENCRYPT_STUCK") {
     return "Zama's relayer didn't finish encrypting your stake. Nothing was sent; try again in a moment.";
   }

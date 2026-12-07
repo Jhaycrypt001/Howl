@@ -17,7 +17,7 @@ import { MOONS, SEATS } from "@howl/shared/rules.ts";
 import { isZeroHandle, publicClient } from "./chain.ts";
 import { causes, revertName } from "./stake.ts";
 import { walletMessage, type Eip1193 } from "./wallet.ts";
-import { ENCRYPT_STUCK_MS, EncryptError, encryptInput } from "./encrypt.ts";
+import { EncryptError, encryptInput, type KeyProgress } from "./encrypt.ts";
 import { retryTransient, zamaFor } from "./zama.ts";
 
 /** A seal measured 1.72M gas on Sepolia, and every seal runs the same operations whatever it
@@ -29,7 +29,7 @@ const sealAbi = [...howlAbi, ...parseAbi(PROTOCOL_ERRORS)] as Abi;
 
 export type SealStep =
   /** Made on a worker thread (see encrypt.ts): about half a minute on a two-core laptop. */
-  | { step: "encrypting"; attempt?: number }
+  | { step: "encrypting"; attempt?: number; key?: KeyProgress }
   | { step: "checking" }
   | { step: "signing" }
   | { step: "landing"; tx: Hex };
@@ -146,11 +146,16 @@ async function encryptInTime(o: {
         value: BigInt(o.target),
         contract: HOWL_ADDRESS,
         user: o.me,
-        stuckMs: Math.max(20_000, Math.min(ENCRYPT_STUCK_MS, left * 1000)),
+        // The Moon's own clock, and the only one: a key still downloading then is given up (but keeps
+        // downloading), and a proof still being made is stopped. A slow device is never cut short
+        // before that, since a retry would cost it the same time again.
+        deadlineMs: Math.max(20_000, left * 1000),
+        onPhase: (p) =>
+          o.onStep({ step: "encrypting", ...(attempt > 1 ? { attempt } : {}), ...(p.phase === "key" ? { key: { got: p.got, total: p.total } } : {}) }),
       });
     } catch (e) {
       o.inTime();
-      if (!(e instanceof EncryptError) || attempt >= ENCRYPT_TRIES || o.endsAt - o.now() < RETRY_NEEDS_SECS) throw e;
+      if (!(e instanceof EncryptError) || e.code === "KEY_SLOW" || e.code === "ENCRYPT_SLOW" || attempt >= ENCRYPT_TRIES || o.endsAt - o.now() < RETRY_NEEDS_SECS) throw e;
     }
   }
 }
@@ -159,6 +164,12 @@ async function encryptInTime(o: {
 export function sealMessage(e: unknown): string {
   if (e instanceof SealError) return e.message;
   const zama = (e as { code?: unknown } | null)?.code;
+  if (zama === "KEY_SLOW") {
+    return "This browser was still downloading Zama's encryption key (4.6 MB, first time only), so nothing could be sealed in this Moon. Keep this tab open: the download carries on, and next time it is already here.";
+  }
+  if (zama === "ENCRYPT_SLOW") {
+    return "This device was still encrypting your accusation when the Moon set, so nothing was sent. Encrypting is heavy work for a slow or busy device: seal early in the next Moon, and close other tabs if you can.";
+  }
   if (zama === "ENCRYPTION_FAILED" || zama === "RELAYER_REQUEST_FAILED" || zama === "RPC_RATE_LIMITED" || zama === "ENCRYPT_STUCK") {
     return "Zama's relayer didn't finish encrypting your accusation. Nothing was sent; try again in a moment.";
   }
