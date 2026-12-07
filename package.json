@@ -14,6 +14,8 @@
     "web"
   ],
   "scripts": {
+    "build": "npm run build:web",
+    "start": "npm run start -w server",
     "wallets": "node scripts/balances.mjs",
     "compile": "npm run compile -w contracts",
     "test": "npm test -w contracts",
