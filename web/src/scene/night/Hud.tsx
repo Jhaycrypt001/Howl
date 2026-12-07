@@ -13,6 +13,7 @@ import { moonAt } from "@howl/shared/clock.ts";
 import { EAR } from "@howl/shared/night.ts";
 import { MOONS, SEATS } from "@howl/shared/rules.ts";
 import { draftLength, draftProblem } from "../../lib/chat.ts";
+import { EmojiToggle, EmojiTray } from "../../game/emoji.tsx";
 import { tick } from "../audio.ts";
 import { chainNow, clock, COUNT, cue, patchStage, stage, useStage, type ChatLook } from "../stage.ts";
 import "./night.css";
@@ -281,6 +282,8 @@ export function ChatBox({ root }: { root: { current: HTMLDivElement | null } }) 
   const s = useStage();
   const [draft, setDraft] = useState("");
   const [shut, setShut] = useState(COARSE);
+  const [emo, setEmo] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const box = useRef<HTMLElement>(null);
   useEdge(box, "--chat-h", "height", !shut);
@@ -301,12 +304,17 @@ export function ChatBox({ root }: { root: { current: HTMLDivElement | null } }) 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!s.say || !n || problem) return;
-    if (await s.say(draft)) setDraft("");
+    if (await s.say(draft)) {
+      setDraft("");
+      setEmo(false);
+    }
   };
   const back = () => root.current?.focus({ preventScroll: true });
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
+      // the first Escape shuts the emoji tray; the next one hands the keys back to walking
+      if (emo) return setEmo(false);
       (e.target as HTMLInputElement).blur();
       back();
     }
@@ -350,11 +358,13 @@ export function ChatBox({ root }: { root: { current: HTMLDivElement | null } }) 
           <li className="nt-none">Nothing said yet.{s.say ? " Start the argument." : ""}</li>
         )}
       </ol>
+      {s.say && emo && <EmojiTray compact input={field} value={draft} onChange={setDraft} onClose={() => setEmo(false)} />}
       {s.say ? (
         <form className="nt-say" onSubmit={(e) => void submit(e)}>
           <label className="l-sr" htmlFor="nt-draft">Say something to the table</label>
           <input
             id="nt-draft"
+            ref={field}
             type="text"
             autoComplete="off"
             enterKeyHint="send"
@@ -365,6 +375,7 @@ export function ChatBox({ root }: { root: { current: HTMLDivElement | null } }) 
             onKeyDown={onKey}
             onChange={(e) => setDraft(e.target.value)}
           />
+          <EmojiToggle className="small" open={emo} disabled={s.chatBusy !== null} onToggle={() => setEmo((o) => !o)} />
           <button type="submit" className="nt-send" disabled={!n || !!problem || s.chatBusy !== null || !live}>
             {s.chatBusy === "grant" ? "Sign…" : s.chatBusy ? "…" : "Say"}
           </button>

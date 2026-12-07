@@ -83,7 +83,11 @@ export function normalizeBody(raw: string): string {
       .normalize("NFKC")
       // Zero-width and bidi control characters are invisible, so they can hide a word inside
       // another or reverse what the eye reads. Nothing legitimate in chat needs them.
-      .replace(/[​-‏‪-‮⁠-⁤﻿]/g, "")
+      // Zero-width joiners are the one exception: between two pictographs they are what builds a single
+      // emoji out of several (the farmer is person + ZWJ + sheaf of rice), so there they stay. A ZWJ next
+      // to a letter still goes, so it can never hide a word.
+      .replace(/[\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, "")
+      .replace(/(?<![\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F])\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "")
       // Any run of whitespace, including newlines, becomes one space: a message cannot be a wall.
       .replace(/\s+/g, " ")
       .trim()

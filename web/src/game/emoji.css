@@ -1,0 +1,99 @@
+/* The emoji tray for table chat: the toggle sits beside the text box, the tray opens just above the
+ * line you're typing, inside the chat box (so a panel's rounded, clipped edge never cuts it off). */
+
+.emo-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--cream-dim);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.emo-toggle:hover:not(:disabled) { color: var(--cream); border-color: var(--amber-dim); }
+.emo-toggle.on { color: var(--amber); border-color: var(--amber); }
+.emo-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.emo-toggle:disabled { opacity: 0.5; cursor: default; }
+.emo-toggle.small { width: 34px; height: 34px; }
+
+.emo-tray {
+  /* in a short panel the tray gives way first (down to one row), so the line you're typing is never
+   * pushed out of view */
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 4px;
+  border-top: 1px solid var(--edge-soft);
+}
+.emo-tabs { display: flex; align-items: center; gap: 2px; }
+.emo-tab,
+.emo-x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.emo-tab:hover { opacity: 0.9; }
+.emo-tab[aria-selected="true"] { opacity: 1; border-bottom-color: var(--amber); }
+.emo-x { margin-left: auto; width: 28px; border-radius: 50%; border-bottom: 0; color: var(--cream-dim); opacity: 1; }
+.emo-x:hover { color: var(--cream); }
+.emo-tab:focus-visible,
+.emo-x:focus-visible,
+.emo-pick:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+
+.emo-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  max-height: 152px;
+  min-height: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.emo-tray.compact .emo-grid { max-height: 108px; }
+.emo-pick {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.12s;
+}
+.emo-pick:hover { background: color-mix(in srgb, var(--cream) 10%, transparent); transform: scale(1.12); }
+.emo-pick:active { transform: scale(0.94); }
+.emo-tray.compact .emo-pick { height: 34px; font-size: 19px; }
+
+/* the game page's chat card has room to breathe; the Night panel already sits on its own glass */
+.m-say .emo-tray { max-width: 400px; padding: 4px 0 10px; border-top: 0; }
+/* with the tray open the Night chat's lines may shrink to a sliver; they scroll as before */
+.nt-chat:has(.emo-tray) .nt-lines { min-height: 30px; }
+.nt-chat .emo-tabs { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .emo-toggle,
+  .emo-tab,
+  .emo-pick { transition: none; }
+  .emo-pick:hover,
+  .emo-pick:active { transform: none; }
+}

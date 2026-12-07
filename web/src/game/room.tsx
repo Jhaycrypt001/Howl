@@ -23,6 +23,7 @@ import { useCard } from "../lib/role.ts";
 import { NO_PICKS, sealAccusation, SealError, sealMessage, usePicks, type Picks, type SealStep } from "../lib/seal.ts";
 import { isBurner, type WalletState } from "../lib/wallet.ts";
 import { keyBytes, warmEncryptor } from "../lib/encrypt.ts";
+import { EmojiToggle, EmojiTray } from "./emoji.tsx";
 import { AddrMark } from "./parts.tsx";
 import { CardArt, clock, LockIcon, stepWords, useNow, type Card } from "./role.tsx";
 import { useChatStage, useRoomStage } from "../scene/feed.ts";
@@ -589,6 +590,8 @@ const timeOf = (secs: number): string => new Date(secs * 1000).toLocaleTimeStrin
 function Square({ chat, seats, me, partner, burner }: { chat: Chat; seats: SeatView[]; me: number | null; partner: number | null; burner: boolean }) {
   const { lines, link, watching, busy, error } = chat;
   const [draft, setDraft] = useState("");
+  const [emo, setEmo] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const stick = useRef(true);
   const ok = lines.filter((l) => l.check === "ok").length;
@@ -634,7 +637,10 @@ function Square({ chat, seats, me, partner, burner }: { chat: Chat; seats: SeatV
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     stick.current = true;
-    if (await chat.send(draft)) setDraft("");
+    if (await chat.send(draft)) {
+      setDraft("");
+      setEmo(false);
+    }
   };
 
   const items: ReactNode[] = [];
@@ -697,10 +703,22 @@ function Square({ chat, seats, me, partner, burner }: { chat: Chat; seats: SeatV
 
       {me !== null ? (
         <div className="m-say">
+          {emo && (
+            <EmojiTray
+              input={field}
+              value={draft}
+              onChange={(v) => {
+                setDraft(v);
+                if (error) chat.clearError();
+              }}
+              onClose={() => setEmo(false)}
+            />
+          )}
           <form onSubmit={(e) => void submit(e)}>
             <label className="l-sr" htmlFor="m-draft">Say something to the table</label>
             <input
               id="m-draft"
+              ref={field}
               type="text"
               autoComplete="off"
               enterKeyHint="send"
@@ -708,11 +726,18 @@ function Square({ chat, seats, me, partner, burner }: { chat: Chat; seats: SeatV
               value={draft}
               aria-invalid={problem ? "true" : undefined}
               disabled={busy !== null}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && emo) {
+                  e.preventDefault();
+                  setEmo(false);
+                }
+              }}
               onChange={(e) => {
                 setDraft(e.target.value);
                 if (error) chat.clearError();
               }}
             />
+            <EmojiToggle open={emo} disabled={busy !== null} onToggle={() => setEmo((o) => !o)} />
             <span className={`m-count num${n > CHAT_MAX_CHARS ? " over" : ""}`} aria-hidden="true">
               {n}/{CHAT_MAX_CHARS}
             </span>

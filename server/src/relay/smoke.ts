@@ -133,6 +133,12 @@ async function main(): Promise<void> {
   check("fullwidth letters can't either", hasLink(normalizeBody("ｗｗｗ．ｅｖｉｌ．ｃｏｍ")));
   check("a right-to-left override is stripped", !normalizeBody("abc‮def").includes("‮"));
   check("newlines collapse, so chat can't be a wall", normalizeBody("a\n\n\n\nb") === "a b");
+  // A zero-width joiner builds one emoji out of several, so between pictographs it has to survive the
+  // normalizer (or the farmer arrives as a person and a sheaf of rice). Next to a letter it still goes.
+  check("an emoji built with joiners comes through whole", normalizeBody("morning \u{1F9D1}\u200D\u{1F33E}") === "morning \u{1F9D1}\u200D\u{1F33E}");
+  check("a skin-toned one too", normalizeBody("\u{1F9D1}\u{1F3FD}\u200D\u{1F33E}") === "\u{1F9D1}\u{1F3FD}\u200D\u{1F33E}");
+  check("a joiner inside a word is stripped", normalizeBody("wo\u200Dlf") === "wolf");
+  check("a joiner can't hide a domain either", hasLink(normalizeBody("evil\u200D.com")));
 
   // ── Keys, and a stubbed seat table ───────────────────────────────────────
   // Seat 3 belongs to alice, seat 8 to bob. carol holds no seat at all.
