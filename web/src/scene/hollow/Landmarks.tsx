@@ -2,8 +2,8 @@
 // well, notice board and dead tree standing where the Hollow wants them.
 //
 // The stall and the hall are one mesh in the same material as the square's props, so they cost one
-// draw and no new shader. The hall's door is boarded shut: the leaderboard isn't built yet, and its
-// sign says so.
+// draw and no new shader. The hall is the elder's hut: its door stands open on a lamp-lit room, and
+// its doorway and two windows glow, one more draw in a plain unlit material.
 import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -95,7 +95,7 @@ function buildingsGeometry(): THREE.BufferGeometry {
   put(box(3.3, 0.06, 0.62).translate(0, 0.93, 0.35), 0x7a6448, 0.1, S);
   put(box(3.6, 0.07, 1.8).rotateX(0.22).translate(0, 2.95, 0), 0x6b5a3a, 0.15, S);
 
-  // the Hall of Records: walls, a gable, a pitched roof, a boarded door, a lean-to porch
+  // the Hall of Records: walls, a gable, a pitched roof, an open door, a lean-to porch
   const H = MARKS.hall;
   put(box(8, 2.8, 4.2).translate(0, 1.4, -1.2), 0x5c4a38, 0.35, H);
   // a three-sided cylinder on its side is the gable's triangle, run the hall's length
@@ -103,12 +103,33 @@ function buildingsGeometry(): THREE.BufferGeometry {
   gable.rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).scale(1, 0.933, 2.425).translate(0, 3.267, -1.2);
   put(gable, 0x5c4a38, 0.1, H);
   for (const side of [1, -1]) put(box(8.6, 0.14, 2.85).rotateX(side * 0.528).translate(0, 3.57, -1.2 + side * 1.2), 0x4a3f33, 0.2, H);
-  put(box(1.5, 2.2, 0.06).translate(0, 1.1, 0.93), 0x1a1410, 0, H);
-  for (const tilt of [0.95, -0.95]) put(box(1.9, 0.16, 0.06).rotateZ(tilt).translate(0, 1.1, 0.98), 0x7a6448, 0.1, H);
+  // the door frame, and the door swung back flat against the wall
+  for (const x of [-0.8, 0.8]) put(box(0.12, 2.3, 0.12).translate(x, 1.15, 0.93), 0x4e3d2e, 0.4, H);
+  put(box(1.72, 0.14, 0.12).translate(0, 2.3, 0.93), 0x4e3d2e, 0.4, H);
+  put(box(1.42, 2.1, 0.06).translate(-1.6, 1.05, 1.0), 0x3a2c20, 0.3, H);
+  // the windows' frames: a sill and a cross over each glowing pane
+  for (const x of [-2.7, 2.7]) {
+    put(box(0.98, 0.08, 0.14).translate(x, 1.12, 0.95), 0x4e3d2e, 0.4, H);
+    put(box(0.06, 0.72, 0.06).translate(x, 1.52, 0.96), 0x2e2218, 0.2, H);
+    put(box(0.86, 0.06, 0.06).translate(x, 1.52, 0.96), 0x2e2218, 0.2, H);
+  }
   for (const x of [-3.4, -1.3, 1.3, 3.4]) put(new THREE.CylinderGeometry(0.12, 0.15, 2.65, 6).translate(x, 1.325, 2.05), 0x4e3d2e, 0.4, H);
   put(box(8.4, 0.1, 1.25).rotateX(0.25).translate(0, 2.7, 1.85), 0x4a3f33, 0.2, H);
 
   return mergeGeometries(parts);
+}
+
+/** The hall's lit doorway and windows: the lamp inside, seen from the clearing. */
+function glowGeometry(): THREE.BufferGeometry {
+  const H = MARKS.hall;
+  const panes = [
+    new THREE.PlaneGeometry(1.48, 2.24).translate(0, 1.12, 0.92),
+    ...[-2.7, 2.7].map((x) => new THREE.PlaneGeometry(0.84, 0.7).translate(x, 1.52, 0.925)),
+  ];
+  const g = mergeGeometries(panes);
+  g.rotateY(H.ry);
+  g.translate(H.x, 0, H.z);
+  return g;
 }
 
 export function Landmarks({ tex }: { tex: Textures }) {
@@ -129,6 +150,8 @@ export function Landmarks({ tex }: { tex: Textures }) {
     [tex],
   );
   const geo = useMemo(buildingsGeometry, []);
+  const glow = useMemo(glowGeometry, []);
+  const glowM = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.6, 0.24) }), []);
   // the square's props material, so the program is the one already compiled
   const mat = useMemo(
     () => new THREE.MeshStandardMaterial({ map: tex.bark, color: albedo("bark"), vertexColors: true, roughness: 1, side: THREE.DoubleSide }),
@@ -138,6 +161,7 @@ export function Landmarks({ tex }: { tex: Textures }) {
     <>
       <mesh geometry={paths} material={pathM} position-y={0.02} renderOrder={-2} />
       <mesh geometry={geo} material={mat} />
+      <mesh geometry={glow} material={glowM} />
       <Props tex={tex} at={HOLLOW_PROPS} />
       <Board at={MARKS.board} inHollow />
       <Owl tex={tex} perch={HOLLOW_PROPS.perch} />

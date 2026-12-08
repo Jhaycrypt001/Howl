@@ -138,6 +138,8 @@ export const stage = {
   partner: null as number | null,
   /** Opens your card: the same call as the panel's button. Null when there's nothing to open. */
   openCard: null as (() => void) | null,
+  /** You walked in through your own door at Night: the card on the table inside. */
+  hut: false,
   /** The seat you have picked to accuse, not yet sealed. */
   target: null as number | null,
   /** Picks a seat (or un-picks it). Null when you can't pick now. */
@@ -323,6 +325,7 @@ type Patch = Partial<
     | "card"
     | "partner"
     | "openCard"
+    | "hut"
     | "target"
     | "pick"
     | "seal"

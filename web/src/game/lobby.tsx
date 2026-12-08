@@ -29,6 +29,7 @@ import { RevealView } from "./reveal.tsx";
 import { useHollowGo, useLobbyStage, useRingsStage, useTableStage } from "../scene/feed.ts";
 import { StageHole } from "../scene/hole.tsx";
 import { HollowPanel, leaveHollow } from "./hollow.tsx";
+import { ElderHut } from "./hut.tsx";
 
 type Balance = ReturnType<typeof useBalance>;
 type GoTo = (r: Route, how?: "push" | "replace") => void;
@@ -392,7 +393,12 @@ function HollowParts({
     </>
   );
   return (
-    <HollowPanel board={board} well={<Checklist session={session} signIn={signIn} wallet={wallet} balance={balance} />} owl={owl} />
+    <HollowPanel
+      board={board}
+      well={<Checklist session={session} signIn={signIn} wallet={wallet} balance={balance} />}
+      owl={owl}
+      hall={<ElderHut goTo={goTo} />}
+    />
   );
 }
 

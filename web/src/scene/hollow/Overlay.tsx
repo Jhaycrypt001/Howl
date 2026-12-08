@@ -21,7 +21,7 @@ const MARK_WORDS: Record<Mark, { what: string; act: string }> = {
   board: { what: "Notice board", act: "Every open table" },
   well: { what: "The well", act: "Test coins and gas" },
   stall: { what: "Mask stall", act: "Choose your mask" },
-  hall: { what: "Hall of Records", act: "Not built yet" },
+  hall: { what: "The elder's hut", act: "Go in · leaderboard and proof" },
   owl: { what: "The Owl's tree", act: "How Howl plays" },
 };
 

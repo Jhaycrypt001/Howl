@@ -35,7 +35,7 @@ function linkWords(s: Stage): string | null {
 function nearWords(s: Stage): { what: string; act: string } | null {
   const n = s.nightNear;
   if (!n) return null;
-  if (n.kind === "door") return { what: "Your door", act: "Read your card" };
+  if (n.kind === "door") return { what: "Your hut", act: s.card === "sealed" ? "Go in · read your card" : "Go in" };
   if (n.kind === "log") return { what: "Your log", act: "Sit down" };
   const seat = s.seats[n.seat];
   const name = seat?.name ?? (seat?.bot ? "Bot" : "");

@@ -1,0 +1,178 @@
+/* Inside a hut: a lantern-lit room over the scene, stepped into from a dark doorway. */
+.hut {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  overflow: hidden;
+  isolation: isolate;
+  background: #160f0a;
+  color: var(--cream);
+}
+/* the doorway's dark, lifting as your eyes adjust */
+.hut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #03050b;
+  pointer-events: none;
+  animation: hut-dark 700ms var(--ease) forwards;
+}
+@keyframes hut-dark {
+  to { opacity: 0; }
+}
+
+/* --- the room -------------------------------------------------------------------------------- */
+.hut-room {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 35%, rgba(3, 5, 11, 0.88) 100%),
+    linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, 0.55) 78.4%, #120c08 86%, #0d0906 100%),
+    repeating-linear-gradient(90deg, #2b1f16 0 52px, #1a120c 52px 54px, #251a12 54px 110px, #17100b 110px 112px, #2e2118 112px 168px, #1a120c 168px 170px);
+}
+.hut-lamp {
+  position: absolute;
+  left: 14%;
+  top: 6%;
+  width: 70vmax;
+  height: 70vmax;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(242, 180, 67, 0.34), rgba(242, 140, 50, 0.12) 45%, transparent 75%);
+  mix-blend-mode: screen;
+  animation: hut-flicker 3.2s ease-in-out infinite;
+}
+@keyframes hut-flicker {
+  0%, 100% { opacity: 1; }
+  23% { opacity: 0.86; }
+  31% { opacity: 0.97; }
+  58% { opacity: 0.9; }
+  71% { opacity: 1; }
+}
+/* a small window, the moon outside it */
+.hut-window {
+  position: absolute;
+  right: 9%;
+  top: 12%;
+  width: 92px;
+  height: 104px;
+  border-radius: 4px;
+  border: 5px solid #120c08;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), #120c08 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(180deg, transparent calc(50% - 2px), #120c08 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    radial-gradient(circle at 68% 30%, rgba(214, 226, 250, 0.9) 0 9px, rgba(159, 180, 224, 0.35) 11px, transparent 30px),
+    linear-gradient(180deg, #0f1730, #070b18);
+  box-shadow: 0 0 40px rgba(159, 180, 224, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hut::after { animation-duration: 1ms; }
+  .hut-lamp { animation: none; }
+}
+
+/* --- what the hut keeps ------------------------------------------------------------------------- */
+.hut-in {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px) clamp(16px, 3vw, 28px) 28px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  animation: hut-rise 600ms var(--ease) 120ms both;
+}
+@keyframes hut-rise {
+  from { opacity: 0; translate: 0 10px; }
+}
+.hut-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.hut-head h2 { margin: 0; font-family: var(--display); font-size: clamp(1.4rem, 2.4vw, 2rem); letter-spacing: -0.02em; color: var(--cream); }
+.hut-head p { margin: 4px 0 0; font-size: var(--fs-small); color: var(--cream-dim); max-width: 52ch; }
+.hut-out {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: rgba(12, 13, 16, 0.55);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.hut-out:hover, .hut-out:focus-visible { border-color: var(--amber); color: var(--amber); }
+
+.hut-say { margin: 0; color: var(--cream); font-size: var(--fs-ui); line-height: 1.55; max-width: 60ch; }
+.hut-err { margin: 0; color: var(--cream); font-size: var(--fs-small); padding-left: 12px; border-left: 2px solid var(--amber); }
+.hut .g-link { justify-self: start; }
+
+.hut-tabs { display: inline-flex; justify-self: start; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--edge); background: rgba(12, 13, 16, 0.5); }
+.hut-tabs button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream-dim);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.hut-tabs button:hover { color: var(--cream); }
+.hut-tabs button.on { background: var(--amber); color: #1a1206; font-weight: 600; }
+.hut-body { display: grid; gap: 14px; align-content: start; }
+
+/* the elder's ledger: a page of rows on the table */
+.hut-rows {
+  list-style: none;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-soft);
+  background: rgba(12, 10, 8, 0.62);
+  display: grid;
+}
+.hut-rows li {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--edge-soft);
+  font-size: var(--fs-ui);
+}
+.hut-rows li:first-child { border-top: 0; }
+.hut-rows li.me { color: var(--amber); }
+.hut-rank { color: var(--cream-dim); font-family: var(--mono); font-size: var(--fs-small); }
+.hut-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hut-games { color: var(--cream-dim); font-size: var(--fs-small); }
+.hut-net { font-family: var(--mono); font-size: var(--fs-small); text-align: right; min-width: 6.5em; }
+.hut-net.up { color: var(--amber); }
+.hut-check { color: var(--amber); font-size: var(--fs-small); text-align: right; min-width: 6.5em; }
+.hut-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: var(--fs-small); color: var(--cream-dim); }
+.hut-facts a { color: var(--cream); }
+.hut-facts .pf-ok, .hut-facts .pf-bad { display: inline-block; width: 1.2em; }
+
+/* your hut: the card on the table */
+.hut-table { display: flex; align-items: center; gap: clamp(18px, 4vw, 40px); padding-top: 6px; }
+.hut-card-say { display: grid; gap: 14px; align-content: center; }
+.hut-card-say .btn { justify-self: start; }
+@media (max-width: 560px) {
+  .hut-table { flex-direction: column; align-items: stretch; }
+  .hut-table .r-card { align-self: center; width: min(196px, 56vw); }
+  .hut-rows li { grid-template-columns: 2.4em minmax(0, 1fr) auto; }
+  .hut-rows .hut-games { display: none; }
+  .hut-window { display: none; }
+}
+
+/* At Night in the full window the bar keeps the top edge, so the Moon's clock stays in sight. */
+.st.full .hut { top: 64px; border-top: 1px solid var(--edge-soft); }

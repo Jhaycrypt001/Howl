@@ -87,7 +87,7 @@ export function useRoomStage(o: RoomLook): void {
   // sets the seat again, not after.
   useLayoutEffect(
     () => () =>
-      patchStage({ me: null, card: "none", partner: null, openCard: null, target: null, pick: null, seal: null, sealing: null, sealError: null }),
+      patchStage({ me: null, card: "none", partner: null, openCard: null, hut: false, target: null, pick: null, seal: null, sealing: null, sealError: null }),
     [],
   );
 }

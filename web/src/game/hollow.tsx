@@ -3,7 +3,7 @@
 //
 // Nothing here is new information: the board is the page's own list of tables, the well is the same
 // checklist, the Owl is the same rules. The panels only put them where you're standing. The Hall of
-// Records says plainly that it isn't built.
+// Records is a hut you walk into (hut.tsx): the leaderboard and the proof, kept by the elder.
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { MASKS, SEAT_MASKS } from "../art.ts";
 import { patchStage, setMask, useStage } from "../scene/stage.ts";
@@ -76,7 +76,7 @@ function MaskPicker() {
 }
 
 /** Whichever landmark's panel is open, or nothing. The screen hands in the parts only it can draw. */
-export function HollowPanel({ board, well, owl }: { board: ReactNode; well: ReactNode; owl: ReactNode }) {
+export function HollowPanel({ board, well, owl, hall }: { board: ReactNode; well: ReactNode; owl: ReactNode; hall: ReactNode }) {
   const s = useStage();
   switch (s.panel) {
     case "board":
@@ -98,14 +98,7 @@ export function HollowPanel({ board, well, owl }: { board: ReactNode; well: Reac
         </Shell>
       );
     case "hall":
-      return (
-        <Shell key="hall" title="Hall of Records" sub="Not built yet">
-          <p className="hp-say">
-            The hall will keep the leaderboard and the proof behind every settled table. Neither is built yet, so its door is
-            boarded shut. Every table's result is already public on Sepolia.
-          </p>
-        </Shell>
-      );
+      return hall;
     case "owl":
       return (
         <Shell key="owl" title="The Owl" sub="How Howl plays">

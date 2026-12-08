@@ -24,6 +24,7 @@ import { walkerHead } from "./hollow/Walkers.tsx";
 import { CardChip, ChatBox, Countdown, counting, NightBar, StepIn } from "./night/Hud.tsx";
 import { NightFeed } from "./night/feed.ts";
 import { NightOverlay } from "./night/Overlay.tsx";
+import { YourHut } from "../game/hut.tsx";
 import { NightMap } from "./night/Map.tsx";
 import { NightRig } from "./night/Rig.tsx";
 import "./scene.css";
@@ -282,7 +283,7 @@ function CardHint() {
   if (s.mode !== "night" || s.card !== "sealed" || !s.openCard || s.target !== null) return null;
   return (
     <p className="st-hint">
-      Your card waits at your cottage door, behind your log.{fullOf(s) ? " Walk there to read it, or use Open it." : ""}
+      Your card waits in your hut, behind your log.{fullOf(s) ? " Walk in to read it, or use Open it." : ""}
     </p>
   );
 }
@@ -413,10 +414,11 @@ export default function Scene() {
       <HollowOverlay root={root} on={ready && shown === "hollow" && going === null && !counting()} />
       {hud && <NightBar />}
       {hud && <CardChip />}
+      {hud && <YourHut root={root} />}
       {hud && <ChatBox root={root} />}
       {hud && s.mode === "night" && <NightMap />}
       <NightFeed />
-      <NightOverlay root={root} on={hud && going === null && s.mode === "night" && s.me !== null && s.moon <= MOONS && !counting()} />
+      <NightOverlay root={root} on={hud && going === null && s.mode === "night" && s.me !== null && s.moon <= MOONS && !s.hut && !counting()} />
       {!full && <StepIn />}
       <SoundToggle />
       <Veil ready={ready} going={going} />

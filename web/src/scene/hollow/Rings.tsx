@@ -387,7 +387,7 @@ function drawSigns(c: HTMLCanvasElement, rings: readonly RingLook[]): void {
   }
   drawCell(g, CELL_WELL, ["THE WELL", "Test coins", "Mint and wrap"]);
   drawCell(g, CELL_STALL, ["MASK STALL", "Pick your face"]);
-  drawCell(g, CELL_HALL, ["HALL OF RECORDS", "Not built yet"]);
+  drawCell(g, CELL_HALL, ["THE ELDER'S HUT", "Hall of Records", "Leaderboard · Proof"]);
   const x0 = (CELL_WOOD % COLS) * CW;
   const y0 = Math.floor(CELL_WOOD / COLS) * CH;
   g.fillStyle = "#6a5038";

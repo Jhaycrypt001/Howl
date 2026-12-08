@@ -6,10 +6,10 @@
 //
 // Walking up to someone and pressing E picks them: the same pick as tapping them from your log, and
 // the same Seal button seals it. A key never seals, so a stray press can't spend your Moon. Your
-// card waits at your own cottage's door.
+// card waits inside your own cottage: E at its door walks you in (game/hut.tsx).
 import { MOONS, SEATS } from "@howl/shared/rules.ts";
 import { moveBody } from "../hollow/collide.ts";
-import { accel, axes, BODY, cam, input, RUN, turn, WALK } from "../hollow/walk.ts";
+import { accel, axes, BODY, cam, input, RUN, setWalking, turn, WALK } from "../hollow/walk.ts";
 import { around, doorstep, facingIn, RING, STAND } from "../layout.ts";
 import { clock, fullOf, patchStage, stage, type NightNear } from "../stage.ts";
 import { bodies, PICK_R, type Walker } from "./bodies.ts";
@@ -140,7 +140,7 @@ function sense(): NightNear {
     }
     if (seat >= 0) return { kind: "seat", seat };
   }
-  if (stage.openCard && stage.card === "sealed") {
+  if (stage.card !== "none" && !stage.hut) {
     const d = doorstep(you.seat);
     if (Math.hypot(you.x - d.x, you.z - d.z) < DOOR_R) return { kind: "door" };
   }
@@ -159,8 +159,15 @@ export function nightUse(): void {
   const n = stage.nightNear;
   if (!n) return;
   if (n.kind === "seat") stage.pick?.(n.seat);
-  else if (n.kind === "door") stage.openCard?.();
+  else if (n.kind === "door") enterHut();
   else you.sitting = true;
+}
+
+/** Through your own door: you stop, and the card on the table inside is yours to read. */
+export function enterHut(): void {
+  setWalking(false);
+  you.speed = 0;
+  patchStage({ hut: true, nightNear: null });
 }
 
 /** A word about something you tried that can't happen from where you are. */
