@@ -185,7 +185,8 @@
 .hw-acts {
   position: absolute;
   right: 12px;
-  bottom: 16px;
+  bottom: calc(16px + var(--owl-lift, 0px));
+  transition: bottom 260ms var(--ease);
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -283,6 +284,16 @@
 .st-accuse .btn { font-size: var(--fs-small); padding: 0.6em 1em; }
 .st-accuse .btn:disabled { opacity: 0.55; cursor: progress; transform: none; }
 .st-accuse p.st-accuse-fine { flex-basis: 100%; font-size: var(--fs-micro); color: var(--cream-dim); }
+.st-accuse .btn { white-space: nowrap; }
+/* what the seal is doing, under the button: a sentence that wraps, never a label that runs off */
+.st-accuse p.st-accuse-step {
+  flex-basis: 100%;
+  min-width: 0;
+  font-size: var(--fs-micro);
+  line-height: 1.45;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
 .st-accuse .st-warn {
   flex-basis: 100%;
   font-size: var(--fs-small);
@@ -408,6 +419,7 @@
   .st-tag,
   .st-owl,
   .hw-foot,
+  .hw-acts,
   .st-sound { transition: none; }
   .st-moon,
   .st-accuse,

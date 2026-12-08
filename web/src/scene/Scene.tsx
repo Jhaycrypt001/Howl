@@ -264,7 +264,7 @@ function AccuseBar() {
       )}
       <div className="st-accuse-acts">
         <button type="button" className="btn btn-play" disabled={busy} onClick={() => s.seal?.()}>
-          {busy ? s.sealing : "Seal it"}
+          {busy ? "Sealing…" : "Seal it"}
         </button>
         {!busy && s.pick && (
           <button type="button" className="btn btn-line" onClick={() => s.target !== null && s.pick?.(s.target)}>
@@ -272,6 +272,12 @@ function AccuseBar() {
           </button>
         )}
       </div>
+      {/* what the seal is doing is a sentence, not a label: it wraps under the button, inside the box */}
+      {busy && (
+        <p className="st-accuse-step" role="status">
+          {s.sealing}
+        </p>
+      )}
       {!busy && <p className="st-accuse-fine">One accusation a Moon, encrypted here. It can&apos;t be changed once sealed.</p>}
     </div>
   );

@@ -440,3 +440,11 @@ button.m-seat.picked:hover {
 .m-said .m-line { padding: 10px 12px; }
 .m-said .m-lines { padding: 6px 14px 14px; gap: 4px; }
 .m-said .m-square-head { padding: 22px 24px 16px; }
+
+/* A phone on its side: nothing pinned under a header that has scrolled away, and the square is one
+ * screen tall, not taller than the screen. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .m-village,
+  .m-square { position: static; }
+  .m-square { height: calc(100svh - 24px); min-height: 260px; }
+}

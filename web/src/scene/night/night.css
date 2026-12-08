@@ -150,7 +150,8 @@
 .nt-chat {
   position: absolute;
   left: 12px;
-  bottom: 16px;
+  bottom: calc(16px + var(--owl-lift, 0px));
+  transition: bottom 260ms var(--ease);
   z-index: 5;
   width: min(380px, calc(100% - 24px));
   max-height: min(44%, 420px);
@@ -258,7 +259,8 @@
 .nt-chat-open {
   position: absolute;
   left: 12px;
-  bottom: 16px;
+  bottom: calc(16px + var(--owl-lift, 0px));
+  transition: bottom 260ms var(--ease);
   z-index: 5;
   display: inline-flex;
   align-items: center;
@@ -299,26 +301,31 @@
 .nt-in svg { color: var(--amber); }
 
 @container st (max-width: 640px) {
-  .nt-bar { right: 12px; max-width: calc(100% - 24px); top: 56px; gap: 4px 10px; }
+  /* two rows here: a card with soft corners, not a stretched pill */
+  .nt-bar { right: 12px; max-width: calc(100% - 24px); top: 56px; gap: 4px 10px; border-radius: 20px; }
   .nt-bar .nt-btn:not(.nt-out) span { display: none; }
   /* the bar wraps to two rows here; what sits under it follows its measured bottom (--bar-b) */
   .nt-card { top: calc(var(--bar-b, 98px) + 10px); }
   .st.full .st-accuse,
   .st.full .st-hint { top: calc(var(--bar-b, 98px) + 52px); max-width: calc(100% - 24px); }
-  /* the open chat spans the width: walking and what E would do sit just above it */
-  .st.full .nt-foot { bottom: calc(var(--chat-h, 0px) + 28px); }
+  /* the shut chat is a button: walking sits beside it, on the same line. The open chat spans the
+   * width: walking and what E would do sit just above it. Both stand on the Owl's line. */
+  .st.full .nt-foot { bottom: calc(16px + var(--owl-lift, 0px)); }
+  .st.full:has(.nt-chat) .nt-foot { bottom: calc(var(--chat-h, 0px) + 28px + var(--owl-lift, 0px)); }
   .nt-chat { max-height: 40%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nt-count-title,
   .nt-count-n { animation: none; }
+  .nt-chat,
+  .nt-chat-open { transition: none; }
 }
 
 /* --- walking the square ------------------------------------------------------------------------ */
 /* What E would do sits bottom centre, clear of the chat; the keys' help moves to the bottom right,
  * since the bar owns the top edge. */
-.st.full .hw-help { top: auto; left: auto; right: 12px; bottom: 16px; max-width: 320px; }
+.st.full .hw-help { top: auto; left: auto; right: 12px; bottom: calc(16px + var(--owl-lift, 0px)); max-width: 320px; }
 .nt-note {
   margin: 0;
   max-width: 340px;
@@ -375,4 +382,45 @@
   .nt-map { top: calc(var(--bar-b, 98px) + 10px); }
   .st.full:has(.nt-map) .st-accuse,
   .st.full:has(.nt-map) .st-hint { left: 12px; translate: none; max-width: calc(100% - var(--map) - 36px); }
+}
+
+/* --- a phone on its side: little height, plenty of width ---------------------------------------- */
+/* Comes last so it wins over the width rules above. The open chat keeps the left column under your
+ * card; what you accuse (and the card's nudge) moves right of it; walking holds the bottom right; the
+ * map shrinks. Every bottom edge still stands on the Owl's line. */
+@container st (max-height: 480px) {
+  .st.full .nt-map,
+  .st.full .st-accuse,
+  .st.full .st-hint { --map: 104px; }
+  .nt-chat { width: min(360px, 46%); max-height: calc(100% - 120px - var(--owl-lift, 0px)); }
+  .nt-chat-head { padding: 4px 6px 4px 12px; }
+  .nt-ear { padding-top: 2px; }
+  .nt-lines { min-height: 36px; padding: 6px 12px; gap: 4px; }
+  .nt-say { padding: 6px; }
+  /* the accusation shares the card's row: it starts right of the card (measured, --card-r) and stops
+   * short of the map, instead of centring across both */
+  .st.full .st-accuse,
+  .st.full .st-hint,
+  .st.full:has(.nt-map) .st-accuse,
+  .st.full:has(.nt-map) .st-hint {
+    left: calc(var(--card-r, 12px) + 12px);
+    translate: none;
+    max-width: calc(100% - var(--card-r, 12px) - var(--map) - 48px);
+  }
+  .st.full .nt-foot,
+  .st.full:has(.nt-chat) .nt-foot {
+    left: auto;
+    right: 12px;
+    translate: none;
+    align-items: flex-end;
+    bottom: calc(16px + var(--owl-lift, 0px));
+    max-width: calc(100% - 140px);
+  }
+  .st.full:has(.nt-chat) .nt-foot { max-width: calc(100% - min(360px, 46%) - 36px); }
+  .st.full:has(.nt-chat) .st-accuse,
+  .st.full:has(.nt-chat) .st-hint {
+    left: calc(min(360px, 46%) + 24px);
+    translate: none;
+    max-width: calc(100% - min(360px, 46%) - var(--map) - 60px);
+  }
 }

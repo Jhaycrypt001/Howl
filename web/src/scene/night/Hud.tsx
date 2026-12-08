@@ -38,12 +38,14 @@ function useTick(ms: number): void {
 /** Keeps a CSS variable on the square in step with where an element ends: the bar wraps to two rows
  *  on a phone and the chat grows as people talk, and what sits under the one or above the other
  *  has to move with them rather than be covered. Cleared when the element goes. */
-function useEdge(ref: { current: HTMLElement | null }, name: string, edge: "bottom" | "height", on = true): void {
+function useEdge(ref: { current: HTMLElement | null }, name: string, edge: "bottom" | "right" | "height", on = true): void {
   useLayoutEffect(() => {
     const el = ref.current;
     const st = el?.closest<HTMLElement>(".st");
     if (!on || !el || !st) return;
-    const set = () => st.style.setProperty(name, `${edge === "bottom" ? el.offsetTop + el.offsetHeight : el.offsetHeight}px`);
+    const px = () =>
+      edge === "bottom" ? el.offsetTop + el.offsetHeight : edge === "right" ? el.offsetLeft + el.offsetWidth : el.offsetHeight;
+    const set = () => st.style.setProperty(name, `${px()}px`);
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
@@ -214,10 +216,14 @@ export function NightBar() {
 
 export function CardChip() {
   const s = useStage();
-  if (s.mode !== "night" || s.me === null || s.card === "none") return null;
+  const chip = useRef<HTMLDivElement>(null);
+  const shown = s.mode === "night" && s.me !== null && s.card !== "none";
+  // its right edge: on a phone on its side the accusation sits beside it, so it must know how wide
+  useEdge(chip, "--card-r", "right", shown);
+  if (!shown) return null;
   if (s.card === "sealed") {
     return (
-      <div className="nt-card" data-hw-ui>
+      <div ref={chip} className="nt-card" data-hw-ui>
         <span className="nt-card-what">Your card is sealed</span>
         {s.openCard && (
           <button type="button" className="nt-card-open" onClick={() => s.openCard?.()}>
@@ -229,14 +235,14 @@ export function CardChip() {
   }
   if (s.card === "opening") {
     return (
-      <div className="nt-card" data-hw-ui role="status">
+      <div ref={chip} className="nt-card" data-hw-ui role="status">
         <span className="nt-card-what">Decrypting your card…</span>
       </div>
     );
   }
   const wolf = s.card === "wolf";
   return (
-    <div className={`nt-card ${wolf ? "wolf" : "villager"}`} data-hw-ui>
+    <div ref={chip} className={`nt-card ${wolf ? "wolf" : "villager"}`} data-hw-ui>
       <span className="nt-card-what">{wolf ? "You are a wolf" : "You are a villager"}</span>
       {wolf && s.partner !== null && (
         <span className="nt-card-sub">

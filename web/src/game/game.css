@@ -721,3 +721,10 @@ html:has(.g-dialog[open]) { overflow: hidden; }
 .g-coins-act .g-textbtn { font-size: var(--fs-small); }
 .g-coins-act p.g-fine { margin: 10px 0 0; max-width: 56ch; }
 .g-card p.g-coins-note { margin: 0; font-size: var(--fs-small); }
+
+/* A phone on its side: the header is two rows on a screen a few hundred pixels tall. It scrolls away
+ * with the page instead of sitting over the village; the menu keeps it pinned while open, since the
+ * sheet's close button lives in it. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .g-head:not(.sheet-open) { position: relative; }
+}

@@ -507,3 +507,11 @@
   .l-fullmoon { grid-template-columns: 1fr; gap: 16px; }
   .l-fm-moon { width: 72px; }
 }
+
+/* A phone on its side: the village fills the screen once the header has scrolled away. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .l-stage,
+  .l-stage.table,
+  .l-stage.room,
+  .l-stage.reveal { height: calc(100svh - 24px); min-height: 260px; }
+}
