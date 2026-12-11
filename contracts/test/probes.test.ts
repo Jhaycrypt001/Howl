@@ -1,4 +1,4 @@
-// Stage 0 probes, run against Zama's local mock coprocessor first (free), then for real on Sepolia.
+// The FHE probes, run against Zama's local mock coprocessor first (free), then for real on Sepolia.
 //   npm test
 import { FhevmType } from "@fhevm/hardhat-plugin";
 import type { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";

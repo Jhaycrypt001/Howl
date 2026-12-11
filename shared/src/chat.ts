@@ -154,7 +154,7 @@ export interface StoredChat {
   recvAt: number;
   moon: number;
   handle: string | null;
-  /** 5b.5 Who was near enough to hear it: one bit a seat, and FIRE_BIT if it was said at the fire.
+  /** Who was near enough to hear it: one bit a seat, and FIRE_BIT if it was said at the fire.
    *  Every bit for a line said outside the Night. See shared/night.ts. */
   heard: number;
 }

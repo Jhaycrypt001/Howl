@@ -26,7 +26,7 @@ import { STAKE } from "@howl/shared/rules.ts";
 const logw = log.child("web");
 
 /** Paths that belong to the API. Anything under these is never the app. */
-const API = ["/auth", "/tables", "/join", "/faucet", "/mutes", "/reports", "/health", "/config", "/ws", "/cards"];
+const API = ["/auth", "/tables", "/join", "/faucet", "/mutes", "/reports", "/health", "/config", "/ws", "/cards", "/bots", "/leaderboard"];
 
 export const isApiPath = (path: string): boolean =>
   API.some((p) => path === p || path.startsWith(`${p}/`));
@@ -66,9 +66,13 @@ const TYPES: Record<string, string> = {
 };
 
 /** Headers every page of the app carries. Nothing here is specific to one route. */
-const BASE_HEADERS = {
+const BASE_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
+  // No other site may frame the game: the wallet buttons and Join must never sit under a decoy.
+  "x-frame-options": "DENY",
+  "content-security-policy": "frame-ancestors 'none'",
+  ...(config.publicUrl.startsWith("https://") ? { "strict-transport-security": "max-age=31536000" } : {}),
 };
 
 /** Answers a GET or HEAD for the app. Returns false when the path is not the app's to answer. */

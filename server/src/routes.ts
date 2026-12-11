@@ -1,4 +1,4 @@
-// Howl's HTTP surface. Steps 2.2 to 2.6 each add their own routes through these registrars; this
+// Howl's HTTP surface. Each part of the server adds its own routes through these registrars; this
 // file holds only what the whole server shares: /health and /config.
 import { config } from "./config.ts";
 import { db, one } from "./db.ts";
@@ -24,18 +24,16 @@ export interface Health {
   ok: boolean;
   at: string;
   uptimeSecs: number;
-  node: string;
   db: { ok: boolean; accounts?: number; tables?: number; error?: string };
   chain: { ok: boolean; chainId?: number; block?: string; tableCount?: string; error?: string };
 }
 
-/** Everything a monitor or the deploy needs to know in one read. Gate 2 watches this. */
+/** Everything a monitor or the deploy needs to know in one read. */
 export async function health(): Promise<Health> {
   const out: Health = {
     ok: false,
     at: new Date().toISOString(),
     uptimeSecs: Math.round(process.uptime()),
-    node: process.version,
     db: { ok: false },
     chain: { ok: false },
   };
@@ -96,23 +94,22 @@ export function routes(r: Router): void {
 
   r.get("/config", () => publicConfig());
 
-  // Each step of Stage 2 registers its own routes here as it lands.
-  authRoutes(r); // 2.2
-  seatRoutes(r); // 2.3
-  faucetRoutes(r); // 2.4
-  chatRoutes(r); // 2.5
-  lobbyRoutes(r); // 3.5
-  botRoutes(r); // 6
-  leaderboardRoutes(r); // 6.6
+  // Each part of the server registers its own routes.
+  authRoutes(r);
+  seatRoutes(r);
+  faucetRoutes(r);
+  chatRoutes(r);
+  lobbyRoutes(r);
+  botRoutes(r);
+  leaderboardRoutes(r);
   cardRoutes(r); // Moon Card share image
 
-  // The socket side of 2.5. Registered here rather than in main.ts so that anything building a
+  // The socket side of chat. Registered here rather than in main.ts so that anything building a
   // router -- including every smoke test -- gets the same handlers the live server has, instead of
   // testing a relay that is missing half its behaviour.
   setSessionAttacher(setSocketSession);
   registerChatHandlers();
-  registerHollow(); // 5.5
-  registerNight(); // 5b.4
-
+  registerHollow();
+  registerNight();
   logr.info("routes registered", { count: r.count() });
 }

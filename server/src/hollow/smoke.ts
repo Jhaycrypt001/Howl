@@ -1,4 +1,4 @@
-// Gate check for 5.5 (live presence) and 5.6 (the mask kept on the account).
+// Smoke test: live presence in the Hollow, and the mask kept on the account.
 //
 // Real sockets against a real server on its own port and its own database: walkers join, move, see
 // each other only when near, wave, change masks, leave, and the 61st opens a second Hollow. The
@@ -40,7 +40,7 @@ async function main(): Promise<void> {
   const { rm } = await import("node:fs/promises");
   for (const suffix of ["", "-wal", "-shm"]) await rm(`${process.env.HOWL_DB}${suffix}`, { force: true });
 
-  console.log(`5.5 Hollow presence smoke test against http://127.0.0.1:${PORT}\n`);
+  console.log(`Hollow presence smoke test against http://127.0.0.1:${PORT}\n`);
   const { db, closeDb, one, run, now } = await import("../db.ts");
   const { Router } = await import("../http.ts");
   const { routes } = await import("../routes.ts");
@@ -206,7 +206,7 @@ async function main(): Promise<void> {
   say(b, "hollow_emote", { e: 2 });
   check("a bow after the gap goes through", ((await next(a, "hollow_emote")) as { e: number } | null)?.e === 2);
 
-  // ── 5.6 the mask, kept on the account ────────────────────────────────────
+  // ── the mask, kept on the account ────────────────────────────────────
   say(a, "hollow_mask", { mask: 4 });
   const ma = (await next(a, "hollow_mask")) as { saved: boolean; reason?: string } | null;
   check("a guest's mask isn't saved anywhere but their browser", ma?.saved === false && ma.reason === "not_logged_in");

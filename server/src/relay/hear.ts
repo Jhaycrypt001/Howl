@@ -1,4 +1,4 @@
-// 5b.5 You hear only who's near you.
+// You hear only who's near you.
 //
 // At Night a line in the chat carries EAR metres from where its speaker stands, and no further. When
 // the relay takes a line it works out, from where everyone is standing in the night room, which seats

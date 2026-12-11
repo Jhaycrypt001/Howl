@@ -41,7 +41,7 @@ export function solves(challenge: string, solution: string, bits: number): boole
 /** A fresh challenge string. 16 random bytes: not guessable, not replayable once spent. */
 export const newChallenge = (): string => randomBytes(16).toString("hex");
 
-/** Solves a challenge. The browser does this in Stage 3; here it backs the tests. */
+/** Solves a challenge. The browser solves its own; this one backs the tests. */
 export function solve(challenge: string, bits: number, maxTries = 1 << 26): { solution: string; tries: number } {
   for (let i = 0; i < maxTries; i++) {
     const solution = i.toString(36);

@@ -1,4 +1,4 @@
-// Shared plumbing for the Stage 0 Sepolia probes. Prints addresses, never keys.
+// Shared plumbing for the Sepolia probes. Prints addresses, never keys.
 import fs from "node:fs";
 import { ZamaSDK } from "@zama-fhe/sdk";
 import { sepolia as sepoliaFhe } from "@zama-fhe/sdk/chains";

@@ -1,4 +1,4 @@
-// 5.5 The others in the Hollow, live. Your figure goes out five times a second; the figures near you
+// The others in the Hollow, live. Your figure goes out five times a second; the figures near you
 // come back five times a second and are drawn a moment behind, gliding between what the server said.
 //
 // The server (server/src/hollow) decides who you see: the nearest 40 within 30 m, in a Hollow of at

@@ -1,5 +1,4 @@
-// The chat handlers on the WebSocket. Step 2.1 built the socket lifecycle and the handler
-// registry; this is the 2.5 half that fills it in.
+// The chat handlers on the WebSocket, registered into the socket layer in relay/index.ts.
 //
 // A spectator is simply a socket whose messages never pass `accept()`: watching needs nothing, and
 // speaking needs a signature from a key that holds a seat. There is no "spectator mode" flag to
@@ -69,7 +68,7 @@ export function registerChatHandlers(): void {
       c.seat = stored.seat;
       if (c.tableId === null) c.tableId = stored.tableId;
       // Echoed to the sender too, so their own line appears only once the relay has taken it. At Night
-      // it goes only to those near enough to hear it (5b.5).
+      // it goes only to those near enough to hear it.
       deliver(stored);
       logh.info("message", { table: stored.tableId, seat: stored.seat, chars: stored.body.length, moon: stored.moon });
     } catch (e) {

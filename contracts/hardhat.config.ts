@@ -8,7 +8,7 @@ import path from "node:path";
 import type { HardhatUserConfig } from "hardhat/config";
 
 // This process handles wallet keys, so Node must always check TLS certificates.
-// Something on the dev PC sets NODE_TLS_REJECT_UNAUTHORIZED=0; switch the check back on here.
+// If NODE_TLS_REJECT_UNAUTHORIZED=0 is set in the environment, switch the check back on here.
 if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1";
 
 // One .env at the repo root, shared by contracts, server and scripts. Never committed.

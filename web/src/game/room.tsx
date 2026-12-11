@@ -812,7 +812,7 @@ function heardBy(heard: number): string {
   return `Heard at the time by ${list}${fire ? ", and at the fire" : ""}.`;
 }
 
-/** 5b.5 The Night's chat on the reveal: every line out, whispers marked with who heard them. Read
+/** The Night's chat on the reveal: every line out, whispers marked with who heard them. Read
  *  only, and every line still checked in this browser. It feeds the 3D square's chat as well. */
 export function NightSaid({ chat, seats, me }: { chat: Chat; seats: SeatView[]; me: number | null }) {
   useChatStage(chat, seats, false, me);

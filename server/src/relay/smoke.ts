@@ -485,7 +485,7 @@ async function main(): Promise<void> {
   await Promise.all([waitFor(speaker, "watching"), waitFor(spectator, "watching")]);
   check("two sockets can watch one table", relay.watchers(TABLE).length === 2, `${relay.watchers(TABLE).length} watchers`);
 
-  // The real Gate 2 shape: one browser speaks, the other receives it.
+  // The real shape: one browser speaks, the other receives it.
   const heard = waitFor(spectator, "chat");
   const live = await sign(alice, 3, "the relay carried this to the other browser");
   speaker.send(JSON.stringify({ kind: "chat", ...live }));

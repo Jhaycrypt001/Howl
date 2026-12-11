@@ -1,7 +1,6 @@
 // The keeper: the only part of Howl that sends transactions on its own.
 //
-// Step 2.1 builds the loop and the table cache. Step 2.6 adds the actions -- confirming pending
-// seats, beginReveal, decrypt + settle, pay, cancel, abort, and creating scheduled tables.
+// It runs a loop over a table cache, and acts on what is due: confirming pending seats, beginReveal, decrypt + settle, pay, cancel, abort, and creating scheduled tables.
 //
 // The loop is deliberately boring: read every open table, decide what is due, do one thing at a
 // time. Every transaction it sends is written to keeper_jobs first, so a crash mid-send is
@@ -136,7 +135,7 @@ export function finishJob(id: number, status: "done" | "failed", fields: { txHas
   );
 }
 
-/** One pass over every table the chain knows about. Step 2.6 adds the "and act on it" half. */
+/** One pass over every table the chain knows about. */
 export async function tick(): Promise<void> {
   const count = Number(await readHowl<bigint>("tableCount"));
   if (!count) return;

@@ -45,7 +45,7 @@ function ensurePhrase(): "made" | "had" {
   const day = new Date().toISOString().slice(0, 10);
   appendFileSync(
     ENV,
-    `${lead}\n# Bot seats (Stage 6): the game's own wallets, made by \`npm run bots\` on ${day}.\n` +
+    `${lead}\n# Bot seats: the game's own wallets, made by \`npm run bots\` on ${day}.\n` +
       `# Not anyone's personal wallet. Holds only Sepolia test funds for the 14 bots.\n` +
       `BOT_MNEMONIC="${phrase}"\n`,
   );

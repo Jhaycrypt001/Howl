@@ -4,7 +4,7 @@ pragma solidity ^0.8.27;
 import {FHE, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
-/// @title Stage 0 probe 1: hello FHE
+/// @title Probe 1: hello FHE
 /// @notice One encrypted number makes the full round trip Howl relies on:
 ///         encrypted by the player -> stored on chain -> read privately by its owner
 ///         -> opened to everyone -> the opened value proven back on chain with the KMS signatures.

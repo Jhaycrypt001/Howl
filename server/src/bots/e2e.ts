@@ -1,4 +1,4 @@
-// Stage 6 gate: one real game on Sepolia with bots, the way a lone tester meets it.
+// One real game on Sepolia with bots, the way a lone tester meets it.
 //
 //   npm run bots:e2e -w server                 open a Quick table, sit one player, let the bots come
 //   npm run bots:e2e -w server -- --watch 42   just watch table 42 to the end (after a crash)

@@ -1,6 +1,6 @@
 // The server's one way of talking to Sepolia.
 //
-// Two lessons from Stage 0 and Stage 1 are baked in here:
+// Two lessons from the first Sepolia runs are baked in here:
 //   * publicnode's Sepolia RPC is load-balanced, so a read straight after a write can land on a
 //     node that hasn't seen it. `readHowl` retries, and `waitForBlock` lets a caller pin reads to
 //     a block it knows exists.

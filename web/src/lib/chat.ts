@@ -116,7 +116,7 @@ function writeKey(name: string, k: KeptKey | null): void {
 
 /** Signatures over this moment, from the keys this tab can sign with for its seat without asking:
  *  the Howl wallet (when it's the wallet you play with) and the chat key you were given at this table.
- *  The night room (5b.4) and the chat socket (5b.5) take either as proof of the seat. */
+ *  The night room and the chat socket take either as proof of the seat. */
 export async function seatProofs(tableId: number, nowSecs: number): Promise<{ at: number; sigs: Hex[] }> {
   const at = Math.floor(nowSecs);
   const w = connectedNow();
@@ -129,7 +129,7 @@ export async function seatProofs(tableId: number, nowSecs: number): Promise<{ at
   return { at, sigs };
 }
 
-/** Which seat this tab hears as (5b.5): null until the relay has answered, then the seat it proved,
+/** Which seat this tab hears as: null until the relay has answered, then the seat it proved,
  *  or none (a spectator) with the reason. */
 export type Hearing = { seat: number | null; why: string | null } | null;
 
@@ -153,7 +153,7 @@ export function useChat(o: {
   seats: readonly SeatView[];
   skew: number;
   me: { seat: number; w: Connected } | null;
-  /** 5b.5 The Moons are up: you hear only who's near you. When this turns false every line is shown. */
+  /** The Moons are up: you hear only who's near you. When this turns false every line is shown. */
   hushed: boolean;
 }) {
   const { tableId, seats, skew, me, hushed } = o;
@@ -218,7 +218,7 @@ export function useChat(o: {
         if (sock.readyState === WebSocket.OPEN) sock.send(JSON.stringify({ kind, ...data }));
       };
 
-      // 5b.5 Prove the seat this tab hears as (its X login does it by itself; otherwise a signature,
+      // Prove the seat this tab hears as (its X login does it by itself; otherwise a signature,
       // made here without asking), and only then catch up, so the catch-up is what that seat heard.
       let catchUp: "after" | "full" | null = null;
       let reprove: number | undefined;

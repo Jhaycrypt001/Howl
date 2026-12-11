@@ -47,7 +47,7 @@ async function boot(): Promise<void> {
   if (config.keeperEnabled) {
     try {
       const { setActions, startKeeper } = await import("./keeper/index.ts");
-      // 2.6: the loop reads tables, this decides what is due and sends it. Wired here rather than
+      // the loop reads tables, this decides what is due and sends it. Wired here rather than
       // inside the loop so 2.1's skeleton still runs on its own, and so a smoke test can run the
       // loop with no actions at all.
       const { actions } = await import("./keeper/actions.ts");
@@ -61,7 +61,7 @@ async function boot(): Promise<void> {
     logm.info("the keeper is switched off (KEEPER_ENABLED=0)");
   }
 
-  // Stage 6: bots that fill empty seats and talk at the table. They pay their own gas from wallets
+  // Bots that fill empty seats and talk at the table. They pay their own gas from wallets
   // the deployer tops up, so they run beside the keeper rather than inside it, and a server without
   // BOT_MNEMONIC simply says on every table page that bots are off.
   let botsStop: (() => Promise<void>) | null = null;
@@ -101,7 +101,7 @@ async function boot(): Promise<void> {
   // On Windows, Node can trap SIGINT (Ctrl+C) and SIGBREAK, but a SIGTERM from another process
   // is a hard kill it never sees. That is survivable by design: every keeper transaction is
   // written to keeper_jobs before it is sent, and SQLite is in WAL mode, so a hard kill loses
-  // nothing. On a host (Stage 7) SIGTERM is a real signal and this handler does run.
+  // nothing. On a Linux host SIGTERM is a real signal and this handler does run.
   for (const sig of ["SIGINT", "SIGTERM", "SIGBREAK"] as const) {
     process.on(sig, () => void shutdown(sig));
   }

@@ -107,7 +107,7 @@ export interface TableDetail {
   bots: TableBots;
 }
 
-/** Bots coming to one table (Stage 6). */
+/** Bots coming to one table. */
 export interface BotRequestView {
   /** queued: waiting for a free bot slot. filling: bots are staking. playing: bots are in the game.
    *  done: the table finished. failed: the bots couldn't sit (see note). */

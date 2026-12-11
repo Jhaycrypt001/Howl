@@ -1,4 +1,4 @@
-// 5.5 The Hollow's live presence: everyone walking the clearing, five times a second.
+// The Hollow's live presence: everyone walking the clearing, five times a second.
 //
 // A browser in the Hollow joins, then says where its figure is (at most about 8 times a second; the
 // rest are dropped). Every 200 ms the server sends each walker the figures near it: the nearest
@@ -10,7 +10,7 @@
 // visit, never an X id or a wallet. A name is the X handle the socket opened with, or "Guest": the
 // browser never gets to say its own name, so nobody can walk around as someone else.
 //
-// 5.6: a logged-in walker's mask is kept on their account, so it's their look in any browser.
+// a logged-in walker's mask is kept on their account, so it's their look in any browser.
 import { db } from "../db.ts";
 import { log } from "../log.ts";
 import { socketSession } from "../relay/handlers.ts";
@@ -225,7 +225,7 @@ export function registerHollow(): void {
     }
   });
 
-  // 5.6: keep the mask on the account. A guest's stays in their browser only.
+  // keep the mask on the account. A guest's stays in their browser only.
   onMessage("hollow_mask", (c, data) => {
     const s = socketSession(c);
     if (!maskOk(data.mask)) {

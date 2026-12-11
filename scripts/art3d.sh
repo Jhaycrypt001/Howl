@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The 3D village's textures (Stage 4), made from the same source art as scripts/art.sh.
+# The 3D village's textures, made from the same source art as scripts/art.sh.
 #
 # Two jobs:
 # - The mask atlas. Fifteen figures wear fifteen different masks, and one texture holding all of
@@ -8,7 +8,7 @@
 #   down, 256px each. The two spare masks are painted scenes, not cut-outs, and are left out.
 # - Small copies of the tileable textures. The 2D site shows them at 1024px; in the scene a cottage
 #   wall is a few hundred pixels tall at most, and a 512px tile repeated is sharp enough there and a
-#   quarter of the bytes. The whole scene has a ~5 MB budget (BUILD-PLAN Gate 4).
+#   quarter of the bytes. The whole scene has a ~5 MB budget.
 set -euo pipefail
 SRC="/c/Users/USER/howl/howl images"
 OUT="/c/Users/USER/howl/web/public/art/3d"

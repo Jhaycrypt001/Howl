@@ -3,7 +3,7 @@
 *.env
 !.env.example
 
-# the friend's repo we learn from (MIT); kept local only
+# third-party reference code (MIT, credited in NOTICE); kept local only
 reference/
 
 # dependencies and build output
@@ -29,8 +29,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# raw concept art (the game ships the packed versions in web/public/art) and working notes: kept on
-# the dev PC
+# raw concept art (the game ships the packed versions in web/public/art) and local working notes
 howl images/
 PROGRESS.md
 BUILD-PLAN.md

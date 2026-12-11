@@ -35,7 +35,7 @@ export function chatRoutes(r: Router): void {
     const tableId = tableIdOf(ctx);
     const after = ctx.url.searchParams.get("after");
     const limit = ctx.url.searchParams.get("limit");
-    // 5b.5 While the Moons are up this is what a spectator hears: what's said at the fire. A seat
+    // While the Moons are up this is what a spectator hears: what's said at the fire. A seat
     // catches up over its socket, which has proved the seat.
     const hushed = await isHushed(tableId).catch(() => true);
     return {

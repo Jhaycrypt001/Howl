@@ -118,9 +118,3 @@ The only exceptions are lines marked 🔒. They play **only on your own screen**
 | R10 | Game settled | calm | "Settled on Sepolia. Every number you see is proven on chain." |
 | R11 | Reveal finished | calm | "Another fire is filling. The night isn't over." |
 | R12 | Game refunded (abort) | calm | "This game never settled. Everyone's stake is back." |
-
----
-
-## The pitch video
-
-The rules require **you, a real person,** to narrate the video. In Stage 9 I'll write a 3-minute script around a live 90-second-moon game. The Owl's subtitles and calls appear on screen in that game, which shows the narrator without breaking the rule.

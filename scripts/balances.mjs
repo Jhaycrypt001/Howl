@@ -31,8 +31,8 @@ const client = createPublicClient({ chain: sepolia, transport: http(process.env.
 
 for (const [label, key, when] of [
   ["Deployer", "DEPLOYER_PRIVATE_KEY", "needed now"],
-  ["Keeper", "KEEPER_PRIVATE_KEY", "needed by Stage 2"],
-  ["Pass signer", "PASS_SIGNER_PRIVATE_KEY", "needed by Stage 2"],
+  ["Keeper", "KEEPER_PRIVATE_KEY", "needed by the server"],
+  ["Pass signer", "PASS_SIGNER_PRIVATE_KEY", "needed by the server"],
 ]) {
   const pk = normalise(process.env[key]);
   if (pk === null) {

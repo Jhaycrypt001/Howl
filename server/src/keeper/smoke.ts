@@ -7,7 +7,7 @@
 // So: the chain reads and the decrypt are stubbed, and every precondition is tested against a
 // table state built by hand. The job ledger, the schedule arithmetic and the gas floors are real.
 // One test runs the whole loop against a stubbed chain and asserts the exact sequence of calls a
-// full game produces -- which is Gate 2's shape, minus the fifteen minutes of waiting.
+// full game produces -- minus the fifteen minutes of waiting.
 import { FILL_TIMEOUT_SECS, PHASES, SEATS, SETTLE_TIMEOUT_SECS } from "@howl/shared/rules.ts";
 import { nightEnd } from "@howl/shared/clock.ts";
 
@@ -94,7 +94,7 @@ async function main(): Promise<void> {
 
   // ── The gas floors, which are the difference between a settled game and an empty revert ──
   const { GAS_FLOOR, PAY_BATCH } = await import("./actions.ts");
-  // Stage 1 measured the 15th confirmSeat at 7,518,212 real against a 482,792 estimate.
+  // On Sepolia the 15th confirmSeat measured at 7,518,212 real against a 482,792 estimate.
   check("the confirmSeat floor covers the 15th confirm dealing the cards", GAS_FLOOR.confirmSeat > 7_518_212n, `${GAS_FLOOR.confirmSeat}`);
   check("the beginReveal floor covers its measured 5.54M", GAS_FLOOR.beginReveal > 5_540_000n, `${GAS_FLOOR.beginReveal}`);
   check("the pay floor covers a batch of 5 at ~3.60M", GAS_FLOOR.pay > 3_600_000n, `${GAS_FLOOR.pay}`);
@@ -321,7 +321,7 @@ async function main(): Promise<void> {
   });
 
   // ── A full game, in order ────────────────────────────────────────────────
-  // The sequence Gate 2 watches for, without the fifteen minutes of real moons.
+  // The full sequence, without the fifteen minutes of real moons.
   const seq: string[] = [];
   let phase = phaseOf("Filling");
   let paidTo = 0;

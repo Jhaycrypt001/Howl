@@ -35,12 +35,12 @@ const loga = log.child("keeper:act");
  *  work than the state at estimate time implies:
  *
  *    * The 15th `confirmSeat` DEALS THE CARDS in the same transaction. The estimate cannot see
- *      that (the confirm has to succeed first), and in Stage 1 it returned 482,792 against a real
+ *      that (the confirm has to succeed first), and on Sepolia it returned 482,792 against a real
  *      7,518,212. Starved FHE code reverts with EMPTY revert data, so without a floor this fails
  *      in the most confusing way available.
- *    * `beginReveal` publishes every ciphertext for the table and measured 5.54M in Stage 1.
+ *    * `beginReveal` publishes every ciphertext for the table and measured 5.54M on Sepolia.
  *
- *  Measured in the Stage 1 e2e on real Sepolia, then rounded up. The per-transaction cap is
+ *  Measured in the end-to-end run on real Sepolia, then rounded up. The per-transaction cap is
  *  16,777,216, and `sendHowl` clamps to it.
  */
 const GAS_FLOOR = {
@@ -54,7 +54,7 @@ const GAS_FLOOR = {
   abort: 200_000n,
 } as const;
 
-/** How many seats one `pay` call handles. Stage 1 measured a batch of 5 at ~3.60M gas; 15 in one
+/** How many seats one `pay` call handles. A batch of 5 measured at ~3.60M gas; 15 in one
  *  call would be near the block limit, and a batch that reverts for size is a table nobody gets
  *  paid from. */
 const PAY_BATCH = 5;

@@ -4,7 +4,7 @@ pragma solidity ^0.8.27;
 import {FHE, euint8} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
-/// @title Stage 0 probe 3: the deal
+/// @title Probe 3: the deal
 /// @notice Deals 15 encrypted cards with 2 wolves among them and lets only each seat's own player
 ///         read their card. Nobody (deployer, keeper, house) can see who the wolves are.
 ///

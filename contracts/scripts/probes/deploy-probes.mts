@@ -1,4 +1,4 @@
-// Deploys the three Stage 0 probe contracts to Sepolia from the deployer wallet.
+// Deploys the three probe contracts to Sepolia from the deployer wallet.
 //   npm run compile && node scripts/probes/deploy-probes.mts
 import { CUSDT } from "../../../shared/src/sepolia.ts";
 import { account, artifact, log, pub, saveDeployment, secs, wallet } from "./lib.mts";

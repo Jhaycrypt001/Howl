@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <b>21 tables opened · 17 games settled · 30 player wallets · 2,294.999969 cUSDT paid out by the contract</b><br>
-  <sub>Counted from Sepolia at block 12,289,087, 7 December 2026, 13:55 UTC. Bots and test wallets included.</sub>
+  <b>35 tables opened · 28 games settled · 33 player wallets · 3,779.999954 cUSDT paid out by the contract</b><br>
+  <sub>Counted from Sepolia at block 12,317,932, 11 December 2026, 20:43 UTC. Bots and test wallets included.</sub>
 </p>
 
 <img src="docs/shots/01-square.jpg" width="100%" alt="Table 21 at night: fifteen players round the fire in the 3D square, two bots whispering, the player's own card still sealed">
@@ -33,7 +33,7 @@ Fifteen seats, two wolves, 10 cUSDT a seat. Find a wolf early and you score more
 
 ## Live on Sepolia right now
 
-Every one of these is a real transaction on Sepolia. Table 20 ("Gate 5b 12-07 11:24") is a full game, from the first stake to the last payout:
+Every one of these is a real transaction on Sepolia. Table 20 is a full game, from the first stake to the last payout:
 
 - **Table opened:** [`createTable`](https://sepolia.etherscan.io/tx/0x5d1f5e773c8eb9d2b34980254259e97f0410e488f3e88ec0f87e8b129a660d38), 364,300 gas.
 - **A stake, encrypted in the browser:** [`transferAndCall` to Howl](https://sepolia.etherscan.io/tx/0x1f3133a1275351c6b2695c8f870705b05a57feb841298bb53d5f1beb66d5a738). The amount on chain is a ciphertext.
@@ -56,7 +56,7 @@ Table 21 played out the same way a few minutes later, hands-free: [`beginReveal`
 | No event leaks a secret | No event emitted before the reveal names a card, a role, a wolf, an accusation or a score. A test reads every log of a full game to prove it. | `contracts/test/08-contract-facts.test.ts` |
 | Nobody can hold the reveal hostage | `beginReveal`, `settle` and `pay` can be called by anyone. Howl's keeper calls them to save players the trouble, but it has no power the players don't. | [`beginReveal`](https://sepolia.etherscan.io/tx/0xdb9eaf4ad9ea4d9e9271b38d8fdcb33102f0b27b9a892c42881be5a9ae6f0e27) |
 | The results come from Zama's KMS, not from Howl | `settle()` takes the decrypted results with the KMS's proof and runs `FHE.checkSignatures` before it writes a payout. A server that lied about one value would make the call revert. | [`settle`](https://sepolia.etherscan.io/tx/0x2860ffcf5d08226b43d44b19e491170ff319db11e1e029b083f31a4e43415aa9) |
-| The pot can't get stuck | An unfilled table can be cancelled after 24 h; a game nobody settled can be aborted 24 h after Moon 3. Both refund every stake in full. The house takes nothing. | 4 of the 21 tables so far were cancelled. `contracts/test/07-cancel-abort-owner.test.ts` |
+| The pot can't get stuck | An unfilled table can be cancelled after 24 h; a game nobody settled can be aborted 24 h after Moon 3. Both refund every stake in full. The house takes nothing. | 6 of the first 35 tables were cancelled. `contracts/test/07-cancel-abort-owner.test.ts` |
 | One seat per X account | The stake carries an EIP-712 seat pass signed for that X account. The contract checks the signature and keeps a used-account list per table. | `contracts/test/03-seat-passes.test.ts` |
 | The owner can't touch a game | The owner can take the house's cut, change the pass signer, pause new tables, and hand over or give up ownership. Nothing else. No function moves a seated stake, changes a payout or reads a card. | [the code](https://sepolia.etherscan.io/address/0xAb87Cb4Be14B51779D8acf9E77a0830e3527925e#code) |
 
@@ -399,6 +399,7 @@ For each table it checks:
 - **Late November to 3 December:** the website, the 3D square and Hollow, the lobby, the role reveal, the game room, the reveal page, and the bots.
 - **6 December:** first public commit.
 - **7 December:** Moon Cards, the Unmasking Replay, the daily Full Moon, a server security pass. Tables 20 and 21 played and settled on Sepolia.
+- **8 December:** emoji in table chat, villagers walking the Hollow, huts you can walk into, and the game playable on a phone held either way.
 
 ## Run it
 

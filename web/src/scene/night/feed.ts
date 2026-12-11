@@ -1,4 +1,4 @@
-// 5b.4 The square at Night, shared. While you're up, where you stand goes to the night room five
+// The square at Night, shared. While you're up, where you stand goes to the night room five
 // times a second. Where everyone else stands comes back five times a second: other players, and the
 // bots on their errands. bodies.ts glides each figure between what it heard.
 //

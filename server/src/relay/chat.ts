@@ -302,7 +302,7 @@ export async function accept(session: Session | null, input: IncomingChat): Prom
 
   const recvAt = now();
   const moon = phase.moon;
-  // 5b.5 While the Moons are up a voice carries only so far: who stood near enough to hear this.
+  // While the Moons are up a voice carries only so far: who stood near enough to hear this.
   const heard = hushed(phase) ? heardMask(tableId, seat) : HEARD_ALL;
   const r = run(
     `INSERT INTO messages (table_id, seat, signer, x_id, body, signature, sent_at, nonce, grant_json, recv_at, moon, heard)
@@ -445,7 +445,7 @@ export function history(
       LIMIT ?`,
     tableId,
     after,
-    // 5b.5 a hearer sees only the lines it heard: a seat by its bit, a spectator what was said at the fire
+    // a hearer sees only the lines it heard: a seat by its bit, a spectator what was said at the fire
     opts.hearer ? (opts.hearer.seat === null ? FIRE_BIT : seatBit(opts.hearer.seat)) : HEARD_ALL,
     opts.forXId ?? null,
     opts.forXId ?? null,

@@ -1,11 +1,10 @@
-// The game, at /play. Step 3.2 is its header and the three places the header leads to; 3.3 adds
-// the Howl wallet (Play now) and its dialog; 3.5 the lobby: open tables, one table's seats, and
-// invite links to private ones (/play/table/7, /play/join/<code>).
+// The game, at /play: its header and the places it leads to, the Howl wallet (Play now) and its
+// dialog, and the lobby: open tables, one table's seats, and invite links to private ones
+// (/play/table/7, /play/join/<code>).
 //
 // Everything on this screen is real: who you are comes from the server's session cookie, your
 // address from your own wallet, the block number and the tables straight from Sepolia, your
-// balance from the cUSDT contract (decrypted for you alone). Where something isn't built yet the
-// screen says so instead of showing a stand-in.
+// balance from the cUSDT contract (decrypted for you alone).
 import { useCallback, useEffect, useState } from "react";
 import { useBalance } from "../lib/balance.ts";
 import { useNetwork } from "../lib/chain.ts";

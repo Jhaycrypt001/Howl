@@ -64,7 +64,7 @@
 .m-tag.bot { color: var(--cream-dim); }
 .m-tag.whisper { color: var(--cream); border-style: dashed; }
 
-/* --- 5b.5 who heard what ------------------------------------------------------------------- */
+/* --- who heard what ------------------------------------------------------------------- */
 .m-ear { margin: 10px 0 0; color: var(--cream-dim); font-size: var(--fs-small, 0.875rem); }
 .m-line.missed .m-line-text { color: var(--cream-dim); }
 .m-line-missed { margin: 4px 0 0; color: var(--cream-dim); font-size: var(--fs-micro); font-style: italic; }
@@ -430,7 +430,7 @@ button.m-seat.picked:hover {
   .m-room .g-card p.m-step { animation: none; }
 }
 
-/* --- 5b.5 the reveal's "What was said": the Night's chat, every line out --------------------- */
+/* --- the reveal's "What was said": the Night's chat, every line out --------------------- */
 .m-said { grid-area: auto; position: static; height: auto; max-height: clamp(420px, 80dvh, 760px); }
 .m-said .m-square-head .m-ear { margin: 0 0 6px; }
 .m-said .m-square-head .m-proof { margin: 0; color: var(--cream-dim); font-size: var(--fs-small); }

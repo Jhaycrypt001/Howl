@@ -1,4 +1,4 @@
-// Gate check for 5b.4: the square at Night, live.
+// Smoke test: the square at Night, live.
 //
 // Real sockets against a real server on its own port and its own database. A seat is proved by an X
 // login holding a seat pass, or by a signature from the seat's key; a socket that proves nothing
@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   const { rm } = await import("node:fs/promises");
   for (const suffix of ["", "-wal", "-shm"]) await rm(`${process.env.HOWL_DB}${suffix}`, { force: true });
 
-  console.log(`5b.4 night room smoke test against http://127.0.0.1:${PORT}\n`);
+  console.log(`night room smoke test against http://127.0.0.1:${PORT}\n`);
   const { db, closeDb, run, now } = await import("../db.ts");
   const { Router } = await import("../http.ts");
   const { routes } = await import("../routes.ts");

@@ -6,7 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {IERC7984Receiver} from "@openzeppelin/confidential-contracts/interfaces/IERC7984Receiver.sol";
 
-/// @title Stage 0 probe 2: the short stake
+/// @title Probe 2: the short stake
 /// @notice A confidential transfer never reverts when the sender is short: it silently moves 0.
 ///         So a seat can never be granted just because a transfer went through. This probe takes the
 ///         stake with confidentialTransferAndCall, checks `amount == 10 cUSDT` under encryption, hands

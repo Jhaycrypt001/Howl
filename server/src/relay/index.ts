@@ -1,7 +1,7 @@
 // The WebSocket side of the server: table chat and live table state.
 //
-// Step 2.1 wires up the upgrade, the per-socket lifecycle and the heartbeat. Step 2.5 adds the
-// signed-message checks on top: every message carries the seat's signature, the relay proves the
+// It handles the upgrade, the per-socket lifecycle and the heartbeat, plus the signed-message
+// checks: every message carries the seat's signature, the relay proves the
 // signer holds that seat on chain, and browsers re-check each signature themselves.
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
@@ -207,7 +207,7 @@ export function attachRelay(server: Server, wss: WebSocketServer): void {
   }, 30_000);
   beat.unref();
 
-  // 2.1 ships one handler, so a browser can watch a table before chat exists.
+  // Watching a table needs no seat and no signature.
   onMessage("watch", (c, data) => {
     const id = Number(data.tableId);
     c.tableId = Number.isInteger(id) && id > 0 ? id : null;

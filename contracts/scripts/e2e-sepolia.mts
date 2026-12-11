@@ -1,4 +1,4 @@
-// Stage 1.12: one full game of Howl on real Sepolia. 15 wallets stake real cUSDT, the keeper deals,
+// One full game of Howl on real Sepolia. 15 wallets stake real cUSDT, the keeper deals,
 // every player reads only their own card, the night runs on 90-second moons with encrypted
 // accusations, then the reveal, the KMS-signed settle, and the payouts, checked to the unit against
 // shared/src/score.ts + payout.ts.

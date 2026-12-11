@@ -1,4 +1,4 @@
-// The bots' endpoints (Stage 6).
+// The bots' endpoints.
 //
 //   POST /tables/:id/bots   a seated player asks for bots to fill the empty seats now
 //   GET  /bots/status       what the bots are doing across the server: tables, encryption, Gemini, spend

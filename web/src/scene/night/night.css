@@ -210,7 +210,7 @@
 .nt-line-body { color: var(--cream); }
 .nt-line.missed .nt-line-body { color: var(--cream-dim); }
 .nt-line-missed { display: block; margin-top: 2px; font-size: var(--fs-micro); font-style: italic; color: var(--cream-dim); }
-/* 5b.5 the hearing rule, under the chat's head */
+/* the hearing rule, under the chat's head */
 .nt-ear { margin: 0; padding: 4px 10px 0; font-size: var(--fs-micro); color: var(--cream-dim); }
 .nt-line.bad .nt-line-body { text-decoration: line-through; color: var(--cream-dim); }
 .nt-line-why { display: block; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--amber); font-size: var(--fs-micro); color: var(--cream); }

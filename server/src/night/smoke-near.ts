@@ -1,4 +1,4 @@
-// Gate check for 5b.5: at Night you hear only who's near you.
+// Smoke test: at Night you hear only who's near you.
 //
 // Real sockets against a real server on its own port and its own database. Three seats and a
 // spectator: Ann (X login) at seat 3, Ben and Cat (keys of their own) at seats 5 and 9. Everyone
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
   const { rm } = await import("node:fs/promises");
   for (const suffix of ["", "-wal", "-shm"]) await rm(`${process.env.HOWL_DB}${suffix}`, { force: true });
 
-  console.log(`5b.5 hearing smoke test against http://127.0.0.1:${PORT}\n`);
+  console.log(`hearing smoke test against http://127.0.0.1:${PORT}\n`);
 
   // ── An old database, from before lines knew who heard them ───────────────
   {

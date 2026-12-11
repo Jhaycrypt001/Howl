@@ -131,7 +131,7 @@ export function voicedTables(): number {
 
 // ── The beat ─────────────────────────────────────────────────────────────────────────────────────
 
-/** The last line a human said that one of these bots heard (5b.5: a whisper far off goes unanswered). */
+/** The last line a human said that one of these bots heard (a whisper far off goes unanswered). */
 function lastHumanId(tableId: number, heardBy: number): number {
   const r = all<{ id: number | null }>(
     "SELECT MAX(id) AS id FROM messages WHERE table_id = ? AND (x_id IS NULL OR x_id NOT LIKE 'bot:%') AND (heard & ?) != 0",
@@ -188,7 +188,7 @@ interface ChatLine {
   heard: number;
 }
 
-/** The last lines any of the bots heard (5b.5), oldest first. */
+/** The last lines any of the bots heard, oldest first. */
 function recentChat(tableId: number, heardBy: number): ChatLine[] {
   return all<ChatLine>(
     `SELECT m.id, m.seat, m.body, m.x_id, a.handle, m.heard FROM messages m LEFT JOIN accounts a ON a.x_id = m.x_id
@@ -295,7 +295,7 @@ async function beat(s: State): Promise<void> {
   const names = namesAt(s);
   let talk = speakers(s, known, names, heard);
   if (!talk.length) return;
-  // 5b.5 one log for everyone speaking this beat, so it must be what each of them heard: the first
+  // one log for everyone speaking this beat, so it must be what each of them heard: the first
   // speaker's, shared by whichever others heard exactly the same lines (usually all of them, sitting
   // round the fire). The rest wait for a beat of their own.
   const ears = (seat: number) => known.filter((l) => heard(seat, l)).map((l) => l.id).join();

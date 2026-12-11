@@ -391,7 +391,7 @@ async function play(id: number, info: TableInfo): Promise<void> {
     },
     accounts,
   );
-  // 5b.4: and their feet, round the square, for whoever is watching
+  // and their feet, round the square, for whoever is watching
   walkBots(id, { phase, dealtAt: info.dealtAt, moonSecs: info.moonSecs, bots: botSeats, suspect: (seat) => suspectOf(id, seat) });
   if (phase !== "Night" || !info.dealtAt) return;
 

@@ -1,4 +1,4 @@
-// 5b.4 The square at Night, live: where everyone who is up off their log is standing.
+// The square at Night, live: where everyone who is up off their log is standing.
 //
 // A seated player's browser joins its table's night room and proves its seat, either by the X login
 // the socket opened with (the seat pass that login holds, checked against the chain) or by a
@@ -13,7 +13,7 @@
 // then it comes back and sits down. At most a few are up at once, and only while someone is in the
 // room to see it: a room nobody is in costs nothing.
 //
-// 5b.5 asks positionOf() who stood near enough to hear a line (relay/hear.ts), and a chat socket
+// The hearing rule asks positionOf() who stood near enough to hear a line (relay/hear.ts), and a chat socket
 // proves its seat the same way a walking one does ("hear"), so it is sent the lines its seat heard.
 import { recoverMessageAddress, type Hex } from "viem";
 import { moonAt } from "@howl/shared/clock.ts";
@@ -550,7 +550,7 @@ function tick(): void {
 export function registerNight(): void {
   setWhereFor((tableId, seat) => positionOf(tableId, seat));
 
-  // 5b.5 A chat socket says which seat it listens as, proved like night_join: by its X login, or a
+  // A chat socket says which seat it listens as, proved like night_join: by its X login, or a
   // signature from the seat's wallet or chat key. Unproved, it hears what a spectator hears.
   onMessage("hear", async (c, data) => {
     const tableId = Number(data.tableId);
@@ -626,7 +626,7 @@ export function registerNight(): void {
   });
 }
 
-/* --- for 5b.5 and the tests ---------------------------------------------------------------------- */
+/* --- for the hearing rule and the tests ---------------------------------------------------------------------- */
 
 /** Where a seat's figure is at Night: where it was last placed, or on its log. */
 export function positionOf(tableId: number, seat: number): { x: number; z: number; up: boolean } {

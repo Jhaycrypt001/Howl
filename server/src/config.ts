@@ -49,7 +49,7 @@ export const secret = {
   xClientId: () => str("X_CLIENT_ID"),
   xClientSecret: () => str("X_CLIENT_SECRET"),
   geminiKey: () => str("GEMINI_API_KEY"),
-  /** The bot seats' own wallets (Stage 6): one phrase, 14 accounts. Made by `npm run bots`, never
+  /** The bot seats' own wallets: one phrase, 14 accounts. Made by `npm run bots`, never
    *  anyone's personal wallet. */
   botMnemonic: (): string => {
     const v = str("BOT_MNEMONIC");
@@ -64,8 +64,8 @@ export const secret = {
 } as const;
 
 export const config = {
-  // NODE_ENV=production is already set machine-wide in this environment (Stage 0 hit the same
-  // thing with npm skipping devDependencies), so it says nothing about where Howl is running.
+  // NODE_ENV=production is already set machine-wide on some dev machines (npm then skips
+  // devDependencies too), so it says nothing about where Howl is running.
   // HOWL_ENV is Howl's own switch: anything but "production" means a local run.
   env: str("HOWL_ENV", config_isLocalUrl() ? "development" : "production"),
   /** 127.0.0.1 in development: X's OAuth refuses "localhost" but accepts the loopback IP. */
@@ -85,7 +85,7 @@ export const config = {
   deployBlock: BigInt(DEPLOYMENT.deployBlock),
   // SEPOLIA_RPC_URLS (plural, comma-separated) is preferred: viem falls back down the list, which
   // matters because publicnode's Sepolia endpoint is load-balanced and sometimes serves stale state.
-  // SEPOLIA_RPC_URL (singular) is what Stage 0 and 1 used, so it still works.
+  // SEPOLIA_RPC_URL (singular) is the older name, so it still works.
   rpcUrls: str("SEPOLIA_RPC_URLS", process.env.SEPOLIA_RPC_URL?.trim() || "https://ethereum-sepolia-rpc.publicnode.com,https://1rpc.io/sepolia,https://ethereum-sepolia.publicnode.com")
     .split(",")
     .map((u) => u.trim())
@@ -95,10 +95,10 @@ export const config = {
   keeperTickMs: num("KEEPER_TICK_MS", 5_000),
   keeperEnabled: bool("KEEPER_ENABLED", true),
 
-  /** Chat relay limits, per BUILD-PLAN 2.5. */
+  /** Chat relay limits. */
   chat: { maxChars: 280, minGapMs: 2_000, historyPerTable: 300 },
 
-  /** Opening tables from the lobby (3.5). The keeper pays the gas, so each account is capped, and
+  /** Opening tables from the lobby. The keeper pays the gas, so each account is capped, and
    *  so is the whole day: a free button that spends the house's ETH needs a ceiling. */
   lobby: {
     /** Tables one account may have still filling at once. */
@@ -107,7 +107,7 @@ export const config = {
     perDay: num("LOBBY_TABLES_PER_DAY", 40),
   },
 
-  /** Faucet limits, per BUILD-PLAN 2.4. */
+  /** Faucet limits. */
   faucet: {
     dripWei: BigInt(str("FAUCET_DRIP_WEI", "20000000000000000")), // 0.02 ETH
     perDay: num("FAUCET_PER_ACCOUNT_PER_DAY", 1),

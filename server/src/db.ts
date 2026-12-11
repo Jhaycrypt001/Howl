@@ -14,7 +14,7 @@ PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 5000;
 
--- 2.2 X login. One row per X account that has ever logged in.
+-- X login. One row per X account that has ever logged in.
 CREATE TABLE IF NOT EXISTS accounts (
   x_id        TEXT PRIMARY KEY,
   x_id_hash   TEXT NOT NULL UNIQUE,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   last_seen   INTEGER NOT NULL,
   banned      INTEGER NOT NULL DEFAULT 0,
   ban_reason  TEXT,
-  -- 5.6 the mask they walk the Hollow in, 0..14, or NULL for whatever their browser picked
+  -- the mask they walk the Hollow in, 0..14, or NULL for whatever their browser picked
   mask        INTEGER
 );
 CREATE INDEX IF NOT EXISTS accounts_handle ON accounts(handle);
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_x_id ON sessions(x_id);
 
--- 2.3 Seat passes. One per (table, x_id): the UNIQUE index is what refuses a second seat.
+-- Seat passes. One per (table, x_id): the UNIQUE index is what refuses a second seat.
 CREATE TABLE IF NOT EXISTS seat_passes (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   table_id   INTEGER NOT NULL,
@@ -67,7 +67,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS seat_passes_one_per_account
   ON seat_passes(table_id, x_id) WHERE revoked = 0;
 CREATE INDEX IF NOT EXISTS seat_passes_player ON seat_passes(table_id, player);
 
--- 2.4 Faucet. Every drip is recorded, so the per-account and per-day caps are enforceable.
+-- Faucet. Every drip is recorded, so the per-account and per-day caps are enforceable.
 CREATE TABLE IF NOT EXISTS faucet_drips (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   x_id       TEXT NOT NULL,
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS faucet_challenges (
   used_at    INTEGER
 );
 
--- 2.5 Chat. Every message keeps the signature it arrived with, so a browser can re-check it.
+-- Chat. Every message keeps the signature it arrived with, so a browser can re-check it.
 CREATE TABLE IF NOT EXISTS messages (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   table_id   INTEGER NOT NULL,
@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS chat_keys (
 );
 CREATE INDEX IF NOT EXISTS chat_keys_addr ON chat_keys(table_id, chat_addr);
 
--- 2.6 Keeper. A cache of each table's on-chain state, refreshed every tick.
+-- Keeper. A cache of each table's on-chain state, refreshed every tick.
 CREATE TABLE IF NOT EXISTS tables (
   id          INTEGER PRIMARY KEY,
   name        TEXT NOT NULL,
@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS schedule (
   last_run    TEXT
 );
 
--- 3.5 Tables opened from the lobby. The chain only knows a table is "verified"; this row is what
+-- Tables opened from the lobby. The chain only knows a table is "verified"; this row is what
 -- makes one private, by holding the invite code a player must show to get a seat pass.
 CREATE TABLE IF NOT EXISTS lobby_tables (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -218,7 +218,7 @@ CREATE TABLE IF NOT EXISTS reveals (
   opened_at   INTEGER NOT NULL
 );
 
--- Stage 6 bots. A "sheet" is one encryption that carries many values: one zero-knowledge proof
+-- Bots. A "sheet" is one encryption that carries many values: one zero-knowledge proof
 -- costs the same ~10 s for 1 value or 120, so each bot encrypts its stakes and its picks in bulk
 -- ahead of time. vals is the SECRET part of a pick sheet: which seat each handle encrypts. It
 -- never leaves this database (howl/server/data is gitignored) and is never sent to a browser.
@@ -333,17 +333,17 @@ let handle: DatabaseSync | null = null;
  *  database that already has the table, so a new column has to be added explicitly or the live
  *  database silently keeps the old shape and every insert naming the column fails. */
 const MIGRATIONS: { table: string; column: string; ddl: string }[] = [
-  // 2.5: a chat-key grant expires, so a key left behind in a closed tab goes quiet on its own.
+  // a chat-key grant expires, so a key left behind in a closed tab goes quiet on its own.
   { table: "chat_keys", column: "expires_at", ddl: "ALTER TABLE chat_keys ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0" },
-  // 2.6: set once every seat at a finished table has been paid, so the keeper stops re-reading it.
+  // set once every seat at a finished table has been paid, so the keeper stops re-reading it.
   { table: "tables", column: "paid_out", ddl: "ALTER TABLE tables ADD COLUMN paid_out INTEGER NOT NULL DEFAULT 0" },
-  // 3.7: what a browser needs to re-check a message's signature itself. The nonce is inside the
+  // what a browser needs to re-check a message's signature itself. The nonce is inside the
   // signed message, and a chat key's grant is the seat's own signature vouching for that key.
   { table: "messages", column: "nonce", ddl: "ALTER TABLE messages ADD COLUMN nonce INTEGER" },
   { table: "messages", column: "grant_json", ddl: "ALTER TABLE messages ADD COLUMN grant_json TEXT" },
-  // 5.6: the mask a logged-in walker picked at the stall, so it follows them to any browser.
+  // the mask a logged-in walker picked at the stall, so it follows them to any browser.
   { table: "accounts", column: "mask", ddl: "ALTER TABLE accounts ADD COLUMN mask INTEGER" },
-  // 5b.5: who was near enough to hear a line at Night (shared/night.ts HEARD_ALL = 65535: everyone).
+  // who was near enough to hear a line at Night (shared/night.ts HEARD_ALL = 65535: everyone).
   { table: "messages", column: "heard", ddl: "ALTER TABLE messages ADD COLUMN heard INTEGER NOT NULL DEFAULT 65535" },
 ];
 

@@ -103,7 +103,7 @@ export interface ChatLook {
   /** "bad" when this browser's check failed: shown struck through, never trusted. */
   check: "ok" | "old" | "bad" | null;
   bot: boolean;
-  /** 5b.5 A whisper: how many seats were near enough to hear it. Null for a line everyone heard. */
+  /** A whisper: how many seats were near enough to hear it. Null for a line everyone heard. */
   heardBy: number | null;
   /** Shown now the Moons have set, but you weren't near enough to hear it at the time. */
   missed: boolean;
@@ -189,7 +189,7 @@ export const stage = {
   chatBusy: null as "grant" | "signing" | "sending" | null,
   chatError: null as string | null,
   chatGrant: false,
-  /** 5b.5 The Moons are up: you hear only who's near you. */
+  /** The Moons are up: you hear only who's near you. */
   chatHushed: false,
   /** You're up off your log, walking the square. */
   standing: false,
